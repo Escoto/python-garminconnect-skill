@@ -1,0 +1,26 @@
+{
+  "name": "python-garminconnect-skill",
+  "owner": {
+    "name": "Escoto",
+    "url": "https://github.com/Escoto"
+  },
+  "plugins": [
+    {
+      "name": "garmin-connect",
+      "source": "./",
+      "description": "Read-only Garmin Connect data from the console: activities, recovery and performance metrics through python-garminconnect.",
+      "author": {
+        "name": "Escoto"
+      },
+      "license": "MIT",
+      "category": "health",
+      "tags": [
+        "garmin",
+        "fitness",
+        "training",
+        "recovery"
+      ]
+    }
+  ],
+  "description": "Garmin Connect skill for Claude Code and Codex: read-only training and recovery data from the console."
+}
