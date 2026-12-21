@@ -3,12 +3,14 @@ name: garmin-connect
 description: Read Garmin Connect activities, laps, training zones, recovery, sleep, HRV, readiness, baselines and performance. Use when the user requests their Garmin data, a caller selects Garmin as a provider, or a saved Garmin login needs checking.
 license: MIT
 metadata:
-  version: "0.4.0"
+  version: "0.5.0"
 ---
 
 # Garmin Connect
 
-Use the read-only CLI at [tools/garmin_query.py](tools/garmin_query.py), relative to this file. It works the same on any operating system. Run it with a Python 3.12 or newer interpreter that has the packages in [requirements.txt](requirements.txt) installed. If the user or calling application configured an interpreter or command, use it. Otherwise use this system's default Python 3 command. Exit code 3 means the library is not installed for that interpreter: ask the user which Python environment has it. Do not install packages, switch runtimes or change account settings yourself. See [setup](docs/SETUP.md) for the interface.
+Use the [read-only CLI](tools/garmin_query.py) with the caller's configured interpreter. If none is available, the CLI cannot start, or it exits with code 3, use the `garmin-connect-setup` skill when available. Otherwise report the missing prerequisite to the caller. Leave installation and runtime changes to setup. See the [provider interface](docs/SETUP.md).
+
+Use the same user home for login and queries. The library stores the login at `~/.garminconnect/garmin_tokens.json`. Never inspect, copy or print it.
 
 All examples below are arguments to the entry point. Pass each argument separately and preserve stdout, stderr and the exit code.
 
@@ -43,8 +45,8 @@ Read [fields and units](docs/FIELDS.md) as needed. Preserve the requested dates 
 |---|---|
 | 0 | Read JSON on stdout and inspect stderr warnings and each `errors` array. Pass a token folder warning or `token_writable: false` on to the user. |
 | 2 | Correct invalid arguments. |
-| 3 | A provider dependency is unavailable. Report this to the caller. |
-| 4 | No saved login, or Garmin rejected it. Ask the user to run `login`, or `login --replace` for a rejected login, in their own terminal. |
+| 3 | The library is not installed for this Python. Follow the `garmin-connect-setup` skill. |
+| 4 | No saved login, or Garmin rejected it. Check the setup result. Give the user the login command for their terminal. Use `login --replace` only for a rejected saved login. |
 | 5 | Rate limited. Stop without retrying in a loop. |
 | 6 | Garmin unreachable or the query failed, all sources failed, all activity records were invalid, or another query kept the login busy. If the network may be blocked, report that the CLI needs outbound HTTPS to Garmin. |
 | Other | Report a tool failure separately from the returned data. |

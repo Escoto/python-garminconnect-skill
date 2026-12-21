@@ -1,6 +1,6 @@
 {
   "name": "garmin-connect",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "Read-only Garmin Connect data for coding agents: activities, recovery (HRV, sleep, readiness, body battery, stress) and performance metrics, fetched from the console through the python-garminconnect library.",
   "author": {
     "name": "Escoto",
@@ -20,6 +20,7 @@
     "capabilities": ["Read"],
     "websiteURL": "https://github.com/Escoto/python-garminconnect-skill",
     "defaultPrompt": [
+      "Check that this computer can read my Garmin data.",
       "Show my Garmin activities for this week.",
       "Get my recovery data (HRV, sleep, readiness) for the last 7 days.",
       "What are my current VO2 max and race predictions?"

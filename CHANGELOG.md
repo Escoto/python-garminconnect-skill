@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.5.0
+
+- **Breaking:** the login is always `~/.garminconnect/garmin_tokens.json`, the location that python-garminconnect suggests. The CLI ignores `GARMINTOKENS` and no longer accepts `--tokenstore`. If you used another folder, sign in again with `login`.
+- Error messages never repeat what was typed, because a value can be a secret. They still name the missing argument or the kind of problem.
+- Add the `garmin-connect-setup` skill: a recipe in simple English that finds a working Python, or helps the user make a virtual environment, install the library and sign in. It supports Windows, macOS and Ubuntu, including WSL.
+- Add `tools/check_environment.py` to that skill. It only reads. It checks the Python, pip and library versions, the virtual environment and the login folder, and gives the next step with commands for the user's terminal (PowerShell, Command Prompt or a POSIX shell).
+- `garmin-connect` sends the agent to the setup skill when no interpreter is configured, the CLI cannot start or it exits with code 3.
+- The sign-in hides the MFA code as it is typed.
+
 ## 0.4.0
 
 - Add `login --replace` to sign in again into the same token folder. The new login is staged and replaces the old one only after it is saved, so a failed sign-in keeps the current login.

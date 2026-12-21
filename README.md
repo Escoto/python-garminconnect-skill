@@ -8,6 +8,11 @@ An agent skill for Claude Code and OpenAI Codex that reads your Garmin Connect d
 - **Performance:** VO2 max, race predictions, training status, lactate threshold
 - **Any allowlisted read method** of the library, through `get`
 
+The plugin has two skills:
+
+- **`garmin-connect`** reads the data.
+- **`garmin-connect-setup`** checks the computer step by step, in simple English. It finds a Python that can run the tool. If there is none, it helps you make a virtual environment, install the library and sign in. Ask your agent, for example, "Check that this computer can read my Garmin data."
+
 It is built as a dependency for [Coach Claudio](https://github.com/Escoto/Coach-Claudio), but it works on its own.
 
 ## Built on python-garminconnect
@@ -56,15 +61,22 @@ codex plugin marketplace add ./python-garminconnect-skill
 codex plugin add garmin-connect@python-garminconnect-skill
 ```
 
-Claude Code also accepts a checkout path in place of `Escoto/python-garminconnect-skill`. Releases are tagged `vX.Y.Z` and listed under [Releases](https://github.com/Escoto/python-garminconnect-skill/releases). Start a new session and look for `garmin-connect:garmin-connect`. Claude Code exposes `/garmin-connect:garmin-connect`. In Codex select the skill via `/skills` or the skill picker. Refresh cached installs after updates.
+Claude Code also accepts a checkout path in place of `Escoto/python-garminconnect-skill`. Releases are tagged `vX.Y.Z` and listed under [Releases](https://github.com/Escoto/python-garminconnect-skill/releases). Start a new session and look for the two skills `garmin-connect:garmin-connect` and `garmin-connect:garmin-connect-setup`. In Codex select a skill via `/skills` or the skill picker. On a new computer, ask the agent to check that it can read your Garmin data. The setup skill then guides you step by step.
 
-If your agent runs commands in a sandbox, allow network access to `connectapi.garmin.com` and `diauth.garmin.com` and write access to the token folder (default `.garminconnect` in your home). Otherwise queries fail with exit code 6 or lose refreshed logins. See [runtime requirements](skills/garmin-connect/docs/SETUP.md#runtime-requirements).
+To update an existing Claude Code install, run these commands and start a new session:
 
-For standalone installations, register the entire `skills/garmin-connect` folder with the client's skill discovery mechanism.
+```text
+claude plugin marketplace update python-garminconnect-skill
+claude plugin update garmin-connect@python-garminconnect-skill
+```
 
-## Migration from 0.2.0
+If your agent runs commands in a sandbox, allow network access to `connectapi.garmin.com` and `diauth.garmin.com` and write access to `.garminconnect` in your home. Otherwise queries fail with exit code 6 or lose refreshed logins. See [runtime requirements](skills/garmin-connect/docs/SETUP.md#runtime-requirements).
 
-Replace either former launcher with the caller's invocation of `tools/garmin_query.py` relative to the installed skill directory. Keep arguments, account selection and result handling unchanged. The plugin does not configure the caller.
+For standalone installations, register both folders, `skills/garmin-connect` and `skills/garmin-connect-setup`, with the client's skill discovery mechanism. The setup skill needs the other one beside it.
+
+## Login storage in 0.5.0
+
+All commands use `~/.garminconnect/garmin_tokens.json`. The checker only checks file metadata. Custom token folders are no longer supported. If your previous login used another folder, sign in again in your own terminal. Keep the same user and host for queries. Windows and Ubuntu in WSL have separate homes.
 
 ## Development
 

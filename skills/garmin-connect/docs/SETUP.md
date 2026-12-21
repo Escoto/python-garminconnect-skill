@@ -1,6 +1,6 @@
 # Provider interface
 
-[The provider](../tools/garmin_query.py) is one Python file. It behaves the same on every operating system. It needs Python 3.12 or newer (the minimum of python-garminconnect) with the packages in the [dependency list](../requirements.txt). The provider does not install software or choose a runtime. The user or calling application supplies the interpreter.
+[The provider](../tools/garmin_query.py) is one Python file. It behaves the same on every operating system. It needs Python 3.12 or newer (the minimum of python-garminconnect) with the packages in the [dependency list](../requirements.txt). The provider does not install software or choose a runtime. The user or calling application supplies the interpreter. To find or prepare one, step by step, use the `garmin-connect-setup` skill.
 
 ## Invocation
 
@@ -20,7 +20,7 @@ Preserve the exit code and stderr separately from stdout. Parse successful query
 
 ## Account selection
 
-The CLI uses the directory passed via `--tokenstore PATH` before the subcommand. If omitted it uses `GARMINTOKENS`, then the `.garminconnect` directory in the runtime user's home. Use a directory path only. Never pass token JSON. Use the same private directory for sign-in and queries.
+The CLI always uses `~/.garminconnect/garmin_tokens.json` in the current user's home. Use the same user and runtime host for sign-in and queries. The CLI ignores `GARMINTOKENS` and rejects `--tokenstore`. If you previously used a different location, sign in again. Do not copy tokens.
 
 ## User-only sign-in
 

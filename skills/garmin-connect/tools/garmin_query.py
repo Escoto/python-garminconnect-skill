@@ -18,7 +18,7 @@ from datetime import date, timedelta
 from pathlib import Path
 from statistics import mean
 
-VERSION = "0.4.0"
+VERSION = "0.5.0"
 MAX_RANGE_DAYS = 31
 TOKEN_FILE = "garmin_tokens.json"
 LOCK_FILE = ".garmin_tokens.lock"
@@ -86,13 +86,9 @@ def load_library():
     return garminconnect
 
 
-def tokenstore_path(value):
-    raw = value or os.environ.get("GARMINTOKENS")
-    if not raw:
-        return Path.home() / ".garminconnect"
-    if raw.lstrip().startswith(("{", "[")):
-        raise Failure(EXIT_USAGE, "Supply a token folder path only.")
-    return Path(raw).expanduser()
+def tokenstore_path():
+    """Use one location for every command in the current user's home."""
+    return Path.home() / ".garminconnect"
 
 
 def token_folder_writable(tokenstore):
@@ -173,7 +169,7 @@ def make_client(tokenstore, scope):
 
 
 def connect(args):
-    return make_client(tokenstore_path(args.tokenstore), args.scope)
+    return make_client(tokenstore_path(), args.scope)
 
 
 def classify(error):
@@ -194,11 +190,11 @@ def classify(error):
 
 def iso_day(value):
     if not DATE_PATTERN.fullmatch(value or ""):
-        raise Failure(EXIT_USAGE, f"Use a YYYY-MM-DD date, not {value!r}")
+        raise Failure(EXIT_USAGE, "Use dates in the form YYYY-MM-DD.")
     try:
         return date.fromisoformat(value)
     except ValueError:
-        raise Failure(EXIT_USAGE, f"Not a real date: {value!r}")
+        raise Failure(EXIT_USAGE, "A date does not exist in the calendar. Use YYYY-MM-DD.")
 
 
 def day_range(start, end=None):
@@ -407,31 +403,34 @@ def cmd_login(args):
     if not (sys.stdin.isatty() and sys.stdout.isatty()):
         raise Failure(EXIT_USAGE, "Run the login subcommand yourself in an interactive terminal.")
     library = load_library()
-    store = tokenstore_path(args.tokenstore)
+    store = tokenstore_path()
     token = store / TOKEN_FILE
     replacing = token.exists()
     if replacing and not args.replace:
         raise Failure(EXIT_AUTH, "A login already exists. Check status, or run login --replace to sign in again.")
-    store.mkdir(mode=0o700, parents=True, exist_ok=True)
+    try:
+        store.mkdir(mode=0o700, parents=True, exist_ok=True)
+    except OSError as exc:
+        raise Failure(EXIT_AUTH, "Cannot create the Garmin login folder. Check permissions.") from exc
     if not token_folder_writable(store):
-        raise Failure(EXIT_AUTH, "This process cannot write the token folder. Choose a writable private folder.")
+        raise Failure(EXIT_AUTH, "This process cannot write the token folder. Check the permissions on the Garmin login folder.")
     email = input("Garmin email: ").strip()
     password = getpass.getpass("Garmin password: ")
     # Sign in into an empty staging folder: the library then always uses the credentials,
     # never an old token, and the current login stays in place until the new one is saved.
     with tempfile.TemporaryDirectory(prefix=".login-", dir=store) as staging:
-        client = library.Garmin(email, password, prompt_mfa=lambda: input("MFA code: ").strip())
+        client = library.Garmin(email, password, prompt_mfa=lambda: getpass.getpass("MFA code: ").strip())
         client.login(staging)
         staged = Path(staging) / TOKEN_FILE
         if not staged.is_file() or not staged.stat().st_size:
             raise Failure(EXIT_AUTH, "Garmin login was not saved. Check token folder permissions.")
         with token_lock(store):
             os.replace(staged, token)
-    return {"logged_in": True, "replaced": replacing, "tokenstore": str(store)}
+    return {"logged_in": True, "replaced": replacing}
 
 
 def cmd_status(args):
-    store = tokenstore_path(args.tokenstore)
+    store = tokenstore_path()
     client = make_client(store, args.scope)
     return {
         "logged_in": True,
@@ -641,7 +640,7 @@ def cmd_performance(args):
 
 def cmd_get(args):
     if args.method not in READ_METHODS:
-        raise Failure(EXIT_USAGE, f"{args.method!r} is not an allowlisted read method. Use the methods subcommand.")
+        raise Failure(EXIT_USAGE, "Not an allowlisted read method. Use the methods subcommand to list them.")
     call_args = method_args(args.method, args.args)
     client = connect(args)
     try:
@@ -662,13 +661,21 @@ def cmd_methods(args):
 
 class Parser(argparse.ArgumentParser):
     def error(self, message):
-        raise Failure(EXIT_USAGE, message)
+        """Say what is wrong without repeating what was typed: a value can be a secret."""
+        if message.startswith("the following arguments are required"):
+            detail = message  # lists argument names only
+        elif "invalid choice" in message:
+            detail = "unknown subcommand"
+        elif message.startswith("unrecognized arguments"):
+            detail = "unknown option or too many arguments"
+        else:
+            detail = "invalid arguments"
+        raise Failure(EXIT_USAGE, f"{self.prog}: {detail}. See --help.")
 
 
 def build_parser():
     parser = Parser(prog="garmin_query.py", description="Read-only Garmin Connect queries (JSON output).")
     parser.add_argument("--version", action="version", version=f"garmin-connect skill {VERSION}")
-    parser.add_argument("--tokenstore", help="Token directory (defaults to GARMINTOKENS or .garminconnect in the user home)")
     sub = parser.add_subparsers(dest="command", required=True, parser_class=Parser)
     p = sub.add_parser("login", help="Log in interactively and save the token (run it yourself)")
     p.add_argument("--replace", action="store_true",
