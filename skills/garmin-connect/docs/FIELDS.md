@@ -31,7 +31,7 @@ The normalized list requires an in-range local `date`, a nonblank `type` and a f
 
 ## Recovery (`recovery START [END]`)
 
-Single days use `get_stats`, `get_hrv_data` and `get_sleep_data`. Longer intervals use `get_daily_summaries` (`data`), `get_hrv_data_range` (`hrvSummaries`) and `get_sleep_daily`. Both use `get_training_readiness_range`. Join by `calendarDate`, never by position. The upstream library may split sleep requests above 28 days. Sleep and overnight HRV belong to the wake date.
+Single days use `get_stats`, `get_hrv_data` and `get_sleep_data`. Longer intervals use `get_daily_summaries` (`data`), `get_hrv_data_range` (`hrvSummaries`) and `get_sleep_daily`. Both use `get_training_readiness_range`. Join by `calendarDate`, never by position. The two kinds of request name the same measurement differently, for example `restingHeartRate` and `heartRate.restingValue`, or `sleepTimeSeconds` and `values.totalSleepTimeInSeconds`. The CLI reads both. If the days in a response carry none of the known fields, `errors` contains `stats: unrecognized response`, `hrv: unrecognized response` or `sleep: unrecognized response`. The upstream library may split sleep requests above 28 days. Sleep and overnight HRV belong to the wake date.
 
 | Field | Source or meaning |
 |---|---|
@@ -43,7 +43,7 @@ Single days use `get_stats`, `get_hrv_data` and `get_sleep_data`. Longer interva
 | `morning_readiness` | Latest snapshot marked `AFTER_WAKEUP_RESET`. No substitution of later scores |
 | `body_battery_high`, `body_battery_low` | Daily extremes. Neither is the current battery |
 | `stress_avg` | Average daily stress |
-| `errors` | Failed sources. A failed range read is marked on each requested day |
+| `errors` | Failed or unrecognized sources. A failed range read is marked on each requested day |
 
 `baseline START END` returns inclusive dates, requested `days`, `errors` and `metrics`. Each of HRV, resting HR, sleep hours, sleep score and morning readiness has a `mean` over available values and a `days` count. A count of zero yields a null mean. This descriptive average is independent of Garmin's own HRV baseline.
 
@@ -51,8 +51,8 @@ Single days use `get_stats`, `get_hrv_data` and `get_sleep_data`. Longer interva
 
 `activity ID --compact` reports `laps` with duration in seconds, distance in metres, HR in bpm, watts and speed in m/s, plus `hr_zones` and `power_zones` with zone number and seconds. Use the activity list for the summary. Without the flag the result contains raw `summary`, `splits` and zone responses.
 
-`performance DATE` uses that exact date for max metrics and training status and queries one-day ranges for predictions and lactate threshold. Without a date the client uses Garmin-local today and latest available predictions and threshold. `mode` distinguishes `dated` from `latest`. Measurements returned as latest can predate the query.
+`performance DATE` reads max metrics for the 90 days up to DATE with `get_max_metrics_range`, because Garmin records VO2 max only on some days and `get_max_metrics_latest` ignores its date. Without a date it uses `get_max_metrics_latest`. It uses DATE for training status and queries one-day ranges for predictions and lactate threshold. Without a date the client uses Garmin-local today and latest available predictions and threshold. `mode` distinguishes `dated` from `latest`. Measurements returned as latest can predate the query.
 
-`performance [DATE] --compact` queries only max metrics and predictions. It reports running and cycling VO2 max, the prediction date when supplied, and race times in seconds (5k, 10k, half and marathon). Unsupported shapes or absent measurements remain null. If a value matters, check the corresponding raw source for the same date before concluding it was unavailable.
+`performance [DATE] --compact` queries only max metrics and predictions. It reports running and cycling VO2 max (`vo2MaxPreciseValue`, else `vo2MaxValue`) with the date of each measurement (`running_vo2_max_date`, `cycling_vo2_max_date`). This is the newest value on or before DATE, and null if there is none in the 90 days, the prediction date when supplied, and race times in seconds (5k, 10k, half and marathon). Unsupported shapes or absent measurements remain null. If a value matters, check the corresponding raw source for the same date before concluding it was unavailable.
 
 A nonempty `errors` list identifies failures. A null value alone means no usable measurement. Do not treat either as zero. All sources failing exits 6.

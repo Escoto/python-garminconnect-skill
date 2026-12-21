@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.2
+
+- Fix: `recovery` and `baseline` over more than one day returned no resting heart rate, sleep, body battery or stress. Garmin's range responses use different field names (for example `heartRate.restingValue`, `stress.avgLevel`, `bodyBattery.maxValue` and `values.totalSleepTimeInSeconds`), which the CLI now reads.
+- Fix: `performance` returned no VO2 max unless Garmin measured one on that exact day. It now reports the newest value on or before the date: `get_max_metrics_latest` for today, and the last 90 days of `get_max_metrics_range` for a dated query, because the latest endpoint ignores its date. It reports the measurement date in `running_vo2_max_date` and `cycling_vo2_max_date`. It reads `vo2MaxPreciseValue`.
+- If the days in a recovery response carry none of the known fields, `errors` reports an unrecognized response instead of returning empty values.
+
 ## 0.5.1
 
 - The setup skill uses a neutral, professional tone. It uses exact names (Python, pip, the `garminconnect` library, Garmin Connect) in place of "the Garmin software" or "the Garmin tool", and less reassurance and "please".

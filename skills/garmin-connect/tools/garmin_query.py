@@ -18,11 +18,12 @@ from datetime import date, timedelta
 from pathlib import Path
 from statistics import mean
 
-VERSION = "0.5.1"
+VERSION = "0.5.2"
 MAX_RANGE_DAYS = 31
 TOKEN_FILE = "garmin_tokens.json"
 LOCK_FILE = ".garmin_tokens.lock"
 LOCK_WAIT_SECONDS = 60
+VO2_LOOKBACK_DAYS = 90
 
 EXIT_USAGE, EXIT_LIBRARY, EXIT_AUTH, EXIT_RATE, EXIT_GARMIN = 2, 3, 4, 5, 6
 
@@ -358,28 +359,59 @@ def latest_readiness(entries):
     return best
 
 
+# Single-day reads (get_stats, get_sleep_data) and range reads (get_daily_summaries,
+# get_sleep_daily) name the same measurement differently. Each field lists both.
+STATS_FIELDS = {
+    "resting_hr": (("restingHeartRate",), ("heartRate", "restingValue")),
+    "body_battery_high": (("bodyBatteryHighestValue",), ("bodyBattery", "maxValue")),
+    "body_battery_low": (("bodyBatteryLowestValue",), ("bodyBattery", "minValue")),
+    "stress_avg": (("averageStressLevel",), ("stress", "avgLevel")),
+}
+SLEEP_FIELDS = {
+    "sleep_seconds": (("sleepTimeSeconds",), ("sleepTimeInSeconds",), ("totalSleepTimeInSeconds",)),
+    "sleep_score": (("overallSleepScore",), ("sleepScores", "overall", "value"), ("sleepScore",)),
+}
+HRV_FIELDS = {"hrv_ms": (("lastNightAvg",),), "hrv_weekly_avg_ms": (("weeklyAvg",),)}
+
+
+def pick(record, paths):
+    for path in paths:
+        value = dig(record, *path)
+        if value is not None:
+            return value
+    return None
+
+
+def sleep_record(entry):
+    """get_sleep_daily wraps each day's measurements in "values"."""
+    values = dig(entry, "values")
+    return values if isinstance(values, dict) else entry
+
+
+def check_fields(errors, source, records, fields):
+    """Report a response whose days carry none of the known fields instead of returning empty values."""
+    present = [record for record in records if isinstance(record, dict) and record]
+    if present and not any(pick(record, paths) is not None
+                           for record in present for paths in fields.values()):
+        errors.append(f"{source}: unrecognized response")
+
+
 def recovery_row(day, stats, hrv, sleep, readiness, morning, errors):
-    sleep_seconds = dig(sleep, "sleepTimeSeconds")
-    if sleep_seconds is None:
-        sleep_seconds = dig(sleep, "sleepTimeInSeconds")
-    sleep_score = dig(sleep, "overallSleepScore")
-    if sleep_score is None:
-        sleep_score = dig(sleep, "sleepScores", "overall", "value")
     return {
         "date": day,
-        "resting_hr": num(dig(stats, "restingHeartRate"), digits=0),
-        "hrv_ms": num(dig(hrv, "lastNightAvg"), digits=0),
-        "hrv_weekly_avg_ms": num(dig(hrv, "weeklyAvg"), digits=0),
+        "resting_hr": num(pick(stats, STATS_FIELDS["resting_hr"]), digits=0),
+        "hrv_ms": num(pick(hrv, HRV_FIELDS["hrv_ms"]), digits=0),
+        "hrv_weekly_avg_ms": num(pick(hrv, HRV_FIELDS["hrv_weekly_avg_ms"]), digits=0),
         "hrv_status": dig(hrv, "status"),
-        "sleep_hours": num(sleep_seconds, 1 / 3600, 2),
-        "sleep_score": num(sleep_score, digits=0),
+        "sleep_hours": num(pick(sleep, SLEEP_FIELDS["sleep_seconds"]), 1 / 3600, 2),
+        "sleep_score": num(pick(sleep, SLEEP_FIELDS["sleep_score"]), digits=0),
         "readiness": num(dig(readiness, "score"), digits=0),
         "readiness_level": dig(readiness, "level"),
         "readiness_time_local": dig(readiness, "timestampLocal"),
         "morning_readiness": num(dig(morning, "score"), digits=0),
-        "body_battery_high": num(dig(stats, "bodyBatteryHighestValue"), digits=0),
-        "body_battery_low": num(dig(stats, "bodyBatteryLowestValue"), digits=0),
-        "stress_avg": num(dig(stats, "averageStressLevel"), digits=0),
+        "body_battery_high": num(pick(stats, STATS_FIELDS["body_battery_high"]), digits=0),
+        "body_battery_low": num(pick(stats, STATS_FIELDS["body_battery_low"]), digits=0),
+        "stress_avg": num(pick(stats, STATS_FIELDS["stress_avg"]), digits=0),
         "errors": errors,
     }
 
@@ -555,7 +587,10 @@ def cmd_recovery(args):
 
         stats = collect("stats", client.get_daily_summaries, "data")
         hrv = collect("hrv", client.get_hrv_data_range, "hrvSummaries")
-        sleep = collect("sleep", client.get_sleep_daily)
+        sleep = {day: sleep_record(entry) for day, entry in collect("sleep", client.get_sleep_daily).items()}
+    check_fields(errors, "stats", stats.values(), STATS_FIELDS)
+    check_fields(errors, "hrv", hrv.values(), HRV_FIELDS)
+    check_fields(errors, "sleep", sleep.values(), SLEEP_FIELDS)
     check_sources(errors, 4)
     rows = []
     for day in days:
@@ -591,15 +626,28 @@ def dated_metric(data, day, nested=None):
     return None
 
 
+def latest_vo2_max(data, source, day):
+    """Newest VO2 max for one sport measured on or before day, with its date."""
+    best = (None, None)
+    for row in data if isinstance(data, list) else [data]:
+        record = dig(row, source)
+        measured = dig(record, "calendarDate")
+        if not isinstance(measured, str) or not DATE_PATTERN.fullmatch(measured) or measured > day:
+            continue
+        value = dig(record, "vo2MaxPreciseValue")
+        value = num(value if value is not None else dig(record, "vo2MaxValue"))
+        if value is not None and (best[1] is None or measured > best[1]):
+            best = (value, measured)
+    return best
+
+
 def compact_performance(data):
     day = data["date"]
     output = {key: data[key] for key in ("date", "mode", "errors")}
     for sport, source in (("running", "generic"), ("cycling", "cycling")):
-        record = dated_metric(data["max_metrics"], day, source)
-        value = dig(record, "vo2MaxPrecise")
-        if value is None:
-            value = dig(record, "vo2MaxValue")
-        output[f"{sport}_vo2_max"] = num(value)
+        value, measured = latest_vo2_max(data["max_metrics"], source, day)
+        output[f"{sport}_vo2_max"] = value
+        output[f"{sport}_vo2_max_date"] = measured
     predictions = data["race_predictions"]
     if data["mode"] == "latest" and isinstance(predictions, dict):
         race = predictions
@@ -624,7 +672,10 @@ def cmd_performance(args):
     result = {
         "date": day,
         "mode": "dated" if requested else "latest",
-        "max_metrics": attempt(errors, "max_metrics", client.get_max_metrics, day),
+        # The latest endpoint ignores its date, so a dated query searches back instead.
+        "max_metrics": attempt(errors, "max_metrics", client.get_max_metrics_range,
+                               (iso_day(day) - timedelta(days=VO2_LOOKBACK_DAYS - 1)).isoformat(), day)
+        if requested else attempt(errors, "max_metrics", client.get_max_metrics_latest, day),
         "race_predictions": attempt(errors, "race_predictions", client.get_race_predictions, *predictions),
     }
     if args.compact:
