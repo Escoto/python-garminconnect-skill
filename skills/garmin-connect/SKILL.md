@@ -3,7 +3,7 @@ name: garmin-connect
 description: Read Garmin Connect activities, laps, training zones, recovery, sleep, HRV, readiness, baselines and performance. Use when the user requests their Garmin data, a caller selects Garmin as a provider, or a saved Garmin login needs checking.
 license: MIT
 metadata:
-  version: "0.5.2"
+  version: "0.5.3"
 ---
 
 # Garmin Connect
@@ -33,7 +33,7 @@ Check `status` before the first data query in a session. Use `today` and `time_z
 | `activity ID --compact` | Laps and time in zones. Omit `--compact` for raw summary, splits and zones. |
 | `recovery START [END]` | Daily measurements, including morning and latest readiness |
 | `baseline START END` | Means and measured day counts for the supplied interval |
-| `performance [DAY] --compact` | Latest VO2 max on or before DAY with its measurement date, and race times. Omit `--compact` for full results including training status and lactate threshold. Omit DAY for today. |
+| `performance [DAY] --compact` | Latest VO2 max on or before DAY with its date and the sport it comes from, cycling VO2 max, and race times. Omit `--compact` for full results including training status and lactate threshold. Omit DAY for today. |
 | `methods` | Allowed read methods |
 | `get METHOD [ARG ...]` | Raw result from an allowlisted read. See [method arguments](docs/METHODS.md). |
 

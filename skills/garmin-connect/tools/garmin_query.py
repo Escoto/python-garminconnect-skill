@@ -18,7 +18,7 @@ from datetime import date, timedelta
 from pathlib import Path
 from statistics import mean
 
-VERSION = "0.5.2"
+VERSION = "0.5.3"
 MAX_RANGE_DAYS = 31
 TOKEN_FILE = "garmin_tokens.json"
 LOCK_FILE = ".garmin_tokens.lock"
@@ -627,8 +627,8 @@ def dated_metric(data, day, nested=None):
 
 
 def latest_vo2_max(data, source, day):
-    """Newest VO2 max for one sport measured on or before day, with its date."""
-    best = (None, None)
+    """Newest VO2 max for one record type measured on or before day, with its date and sport."""
+    best = (None, None, None)
     for row in data if isinstance(data, list) else [data]:
         record = dig(row, source)
         measured = dig(record, "calendarDate")
@@ -637,17 +637,20 @@ def latest_vo2_max(data, source, day):
         value = dig(record, "vo2MaxPreciseValue")
         value = num(value if value is not None else dig(record, "vo2MaxValue"))
         if value is not None and (best[1] is None or measured > best[1]):
-            best = (value, measured)
+            sport = dig(record, "sport")
+            best = (value, measured, sport.lower() if isinstance(sport, str) and sport else None)
     return best
 
 
 def compact_performance(data):
     day = data["date"]
     output = {key: data[key] for key in ("date", "mode", "errors")}
-    for sport, source in (("running", "generic"), ("cycling", "cycling")):
-        value, measured = latest_vo2_max(data["max_metrics"], source, day)
-        output[f"{sport}_vo2_max"] = value
-        output[f"{sport}_vo2_max_date"] = measured
+    # "generic" is Garmin's overall VO2 max. Its "sport" names the activities it comes from,
+    # which is cycling on accounts without runs, so it is not reported as a running value.
+    value, measured, sport = latest_vo2_max(data["max_metrics"], "generic", day)
+    output.update(vo2_max=value, vo2_max_date=measured, vo2_max_sport=sport)
+    value, measured, _ = latest_vo2_max(data["max_metrics"], "cycling", day)
+    output.update(cycling_vo2_max=value, cycling_vo2_max_date=measured)
     predictions = data["race_predictions"]
     if data["mode"] == "latest" and isinstance(predictions, dict):
         race = predictions

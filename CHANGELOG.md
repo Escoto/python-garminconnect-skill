@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.3
+
+- **Breaking:** `performance --compact` no longer reports `running_vo2_max`. Garmin's overall VO2 max (`generic`) comes from whichever sport Garmin uses, which is cycling on accounts without runs. It is now `vo2_max` with `vo2_max_date` and `vo2_max_sport`. The cycling value stays `cycling_vo2_max` with `cycling_vo2_max_date`.
+
 ## 0.5.2
 
 - Fix: `recovery` and `baseline` over more than one day returned no resting heart rate, sleep, body battery or stress. Garmin's range responses use different field names (for example `heartRate.restingValue`, `stress.avgLevel`, `bodyBattery.maxValue` and `values.totalSleepTimeInSeconds`), which the CLI now reads.
