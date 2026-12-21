@@ -2,7 +2,6 @@ __pycache__/
 *.py[cod]
 .venv/
 venv/
-.pytest_cache/
 
 # Never commit Garmin tokens, MFA state or real responses
 garmin_tokens.json

@@ -75,7 +75,7 @@ class Failure(Exception):
 
 
 # ---------------------------------------------------------------------------
-# Library access (replaced by a fake in the tests)
+# Library access
 # ---------------------------------------------------------------------------
 
 def load_library():

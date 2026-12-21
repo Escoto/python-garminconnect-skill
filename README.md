@@ -68,7 +68,7 @@ Replace either former launcher with the caller's invocation of `tools/garmin_que
 
 ## Development
 
-Run `python -B -m unittest discover -s tests -v` using your chosen interpreter. Core tests use a fake client. With the provider dependencies installed the contract tests exercise the real library with a mocked transport. No account is needed. See [AGENTS.md](AGENTS.md) for contribution guidelines.
+This repository has no test suite or CI. Garmin access is the job of python-garminconnect and is tested there. Before a release, run `--version`, `methods` and `status` with the CLI, and keep the versions listed in [AGENTS.md](AGENTS.md) equal.
 
 ## License
 
