@@ -3,7 +3,7 @@ name: garmin-connect-setup
 description: Check and repair, step by step and in simple English, the computer setup that the garmin-connect skill needs. Checks Python, pip, the virtual environment, the Garmin library and the Garmin sign-in. Use before the first Garmin query on a computer, when the garmin-connect CLI cannot start or exits with code 3, or when the user asks how to set up or sign in.
 license: MIT
 metadata:
-  version: "0.5.0"
+  version: "0.5.1"
 ---
 
 # Garmin Connect setup
@@ -12,34 +12,39 @@ This skill is a recipe. Do the steps in order. The recipe finds a Python that ca
 
 The recipe supports Windows, macOS and Ubuntu, including Ubuntu in WSL. Users of other Linux systems can usually do the setup themselves. Give them less help.
 
-## 1. Talk to the user in simple English
+## 1. Talk to the user
 
-The user is possibly not technical. Use these rules for all messages to the user.
+The user is possibly not technical. Use simple, exact English and a neutral, professional tone, like good product documentation.
 
 - Write short sentences. Put one instruction in each sentence.
 - Give one step at a time. Wait for the result before you give the next step.
-- Before each command, say in one sentence what the command does.
-- Explain a technical word the first time you use it. Use the table below.
+- State facts. Do not add reassurance, praise, apologies or "please" to each sentence.
+- Use the exact names: Python, pip, virtual environment, the `garminconnect` library, the garmin-connect skill, Garmin Connect. Do not say "the Garmin software" or "the Garmin tool".
+- Before each command, say in one sentence what it does and what it asks for.
+- Ask for permission with one short, direct question, for example "Create it?".
 - Put a command alone in a code block. Do not add a prompt symbol, `$` or `!`.
-- When a step fails, say what failed and what to do next. Do not show long error text.
+- When a step fails, say what failed and the next step. Do not show long error text.
 - Use the sentences after "Say" in this recipe. You can change them a little to fit the conversation.
-- If the user only asks for the sign-in command and the software is ready, give only that command.
+- If the user only asks for the sign-in command and the setup is complete, give only that command.
+
+Explain a technical word the first time you use it:
 
 | Word | Explanation for the user |
 |---|---|
-| Python | The program that runs the Garmin tool. |
-| Virtual environment | A private folder for the Garmin software. It does not change other programs. |
-| pip | The tool that installs Python software. |
-| Terminal | The window where you type commands. |
-| Sign in | You connect the Garmin tool to your Garmin account one time. |
+| Python | The programming language that runs the garmin-connect skill. |
+| Virtual environment | A separate folder for Python packages. Changes in it do not affect other programs. |
+| pip | The Python package installer. |
+| `garminconnect` library | The open-source Python library that the skill uses to read your data from Garmin Connect. |
+| Terminal | The program where you type commands, for example PowerShell or the Ubuntu terminal. |
+| Sign-in | A one-time step that saves a login token in `~/.garminconnect`. |
 
 ## 2. Rules
 
 - You can run the checks in this recipe at any time. They do not change the computer.
-- Ask before you make a virtual environment, repair pip or install software. Say what will change. Run the command only after the user says yes.
+- Ask before you make a virtual environment, repair pip or install packages. Say what will change. Run the command only after the user says yes.
 - The user runs installers, administrator commands (for example `sudo`) and the Garmin sign-in. Give the command. Do not run it yourself.
 - Never install software into the system Python. Never use `sudo pip`, `pip install --user` or `--break-system-packages`.
-- Never ask for the Garmin email, password or code. Never open, show, copy or move the login file. Do not show environment variables or long error text.
+- Never ask for the Garmin email, password or verification code. If the user starts to give them in the conversation, tell them to type them only in their terminal. Never open, show, copy or move the login file. Do not show environment variables or long error text.
 - The Garmin login is always in `~/.garminconnect/garmin_tokens.json`. This is in the home folder of the user who runs the tool. Windows and Ubuntu in WSL have different home folders. Use the same computer and the same user for sign-in and for queries.
 - Your shell is not the user's terminal. Aliases from the user's terminal do not work in your shell. Always use full paths. Do not rely on an alias or on an activated virtual environment.
 - If the same fix fails two times, stop. Tell the user which step failed.
@@ -48,7 +53,7 @@ The user is possibly not technical. Use these rules for all messages to the user
 
 The commands for the user must fit their terminal. Find the terminal where the user types commands. If you are not sure, ask one question.
 
-Say: "Which program do you type commands in: PowerShell, Command Prompt or Terminal?"
+Say: "Which terminal do you use: PowerShell, Command Prompt, or a macOS or Ubuntu terminal?"
 
 | User's terminal | Checker option |
 |---|---|
@@ -98,15 +103,15 @@ After each change, run the checker again. Use the same Python and options, unles
 
 ### No Python
 
-Say: "I cannot find a Python on this computer that the Garmin tool can use. The tool needs Python 3.12 or newer."
+Say: "The garmin-connect skill needs Python 3.12 or newer. No compatible Python is installed on this computer."
 
 Then give one action for the user's system:
 
-- **Windows or macOS.** Say: "Please download Python from https://www.python.org/downloads/ and run the installer. Tell me when it is done."
-- **Ubuntu.** Run `apt-cache policy python3`. This only reads. If the candidate version is 3.12 or newer, say: "Please run this command. It asks for your computer password. The password does not show when you type it." Give `sudo apt install python3`. If the version is older, say: "This Ubuntu version is too old for the Garmin tool. Please update Ubuntu, or install Python 3.12 or newer."
-- **Other Linux systems.** Say: "Please install Python 3.12 or newer with venv support."
+- **Windows or macOS.** Say: "Install Python 3.12 or newer from https://www.python.org/downloads/. Reply here when the installation is complete."
+- **Ubuntu.** Run `apt-cache policy python3`. This only reads. If the candidate version is 3.12 or newer, say: "Run this command in your terminal to install Python. `sudo` asks for your Ubuntu user password." Give `sudo apt install python3`. If the version is older, say: "This Ubuntu version does not provide Python 3.12 or newer. Upgrade Ubuntu, or install Python 3.12 or newer in a different way."
+- **Other Linux systems.** Say: "Install Python 3.12 or newer with venv support. Reply here when it is complete."
 
-Then say: "When the installation is complete, close the terminal and open it again." Start again at step 4.
+Then say: "Open a new terminal window, so that it finds the new Python." Start again at step 4.
 
 ### python_too_old
 
@@ -124,7 +129,7 @@ If that Python does not start, run the checker with the Python from step 4 and a
 
 The folder for the default virtual environment exists, but it does not work. Do not change or delete it.
 
-Say: "There is an old Garmin software folder that does not work. I will not change it. I will use a new folder next to it."
+Say: "The folder `<default_environment.path>` exists, but it is not a working virtual environment. I will not change it. I will use a new folder next to it."
 
 Run the checker again with `--alternate`. If that also fails, ask the user which Python to use.
 
@@ -132,7 +137,7 @@ Run the checker again with `--alternate`. If that also fails, ask the user which
 
 Ubuntu needs one more system package to make virtual environments. Run `apt-cache policy <venv.system_package>`. This only reads.
 
-If the package exists, say: "Your computer needs one more package. Please run this command in your terminal. It asks for your computer password. The password does not show when you type it. Tell me when it is done."
+If the package exists, say: "Ubuntu needs the package `<venv.system_package>` to create virtual environments. Run this command in your terminal. `sudo` asks for your Ubuntu user password. Reply here when it is complete."
 
 Give `commands.install_venv_support`. Then run the checker again. If the package does not exist, do repair_python.
 
@@ -142,39 +147,39 @@ This Python cannot make or repair a virtual environment. Try the next Python fro
 
 ### create_environment
 
-The Garmin software is not installed for this Python.
+The `garminconnect` library is not installed for this Python.
 
-Say: "The Garmin software is not installed yet. I want to make a virtual environment for it in `<default_environment.path>`. This is a private folder for the Garmin software. It does not change other programs. Can I make it?"
+Say: "The `garminconnect` library is not installed. I can create a virtual environment for it in `<default_environment.path>`. A virtual environment is a separate folder for Python packages. It does not affect other programs. Create it?"
 
 - If the user says yes, run `commands.create_environment`. Then run `commands.check_with_environment`.
-- If the user has a different virtual environment for the Garmin software, run the checker with the Python of that environment.
+- If the user already has a virtual environment with the `garminconnect` library, run the checker with the Python of that environment.
 
 ### repair_pip
 
-Say: "The installer tool (pip) is missing in the virtual environment. Can I repair it? This only changes the virtual environment."
+Say: "pip, the Python package installer, is missing from the virtual environment. I can reinstall it. This changes only the virtual environment. Reinstall pip?"
 
 If the user says yes, run `commands.repair_pip`. Then run the checker again. If pip is still missing, do repair_python.
 
 ### install_library
 
-Say: "Now I need to install the Garmin software into `<python.environment_path>`. It downloads from the internet. Can I install it?"
+Say: "Next, pip installs the `garminconnect` library into `<python.environment_path>`. pip downloads it from the Python Package Index (pypi.org). Install it?"
 
 If the user says yes, run `commands.install_library`. Then run the checker again.
 
-If the installation is successful but `garminconnect.usable` stays `false`, stop. Say: "The Garmin software is installed, but it does not start."
+If the installation is successful but `garminconnect.usable` stays `false`, stop. Say: "The `garminconnect` library is installed, but Python cannot load it."
 
 ### check_shell
 
 A folder path has characters that this terminal cannot use safely.
 
-- If the user uses Command Prompt, say: "Please open PowerShell for this setup. Tell me when it is open." Then run the checker with `--shell powershell`.
-- For other terminals, stop. Say: "A folder name has unusual characters. The setup cannot continue in this terminal."
+- If the user uses Command Prompt, say: "Command Prompt cannot safely use one of the folder paths. Open PowerShell and reply here." Then run the checker with `--shell powershell`.
+- For other terminals, stop. Say: "A folder path contains characters that this terminal cannot use. The setup cannot continue in this terminal."
 
 ### check_permissions
 
-The Garmin tool cannot write to the login folder.
+The garmin-connect skill cannot write to the login folder.
 
-Say: "The Garmin tool cannot save to the folder `.garminconnect` in your home folder. Please make sure that your user can write to this folder."
+Say: "The garmin-connect skill cannot write to `~/.garminconnect`. Your user account needs write access to this folder."
 
 Do not change the permissions yourself. Do not open the files in the folder.
 
@@ -182,7 +187,7 @@ Do not change the permissions yourself. Do not open the files in the folder.
 
 The checker cannot connect to Garmin. See `network` in the output.
 
-Say: "I cannot connect to Garmin from here." Then give the possible causes:
+Say: "Garmin Connect is not reachable from here." Then give the possible causes:
 
 - The computer has no internet connection.
 - The agent runs in a sandbox that blocks the network. The user must allow `connectapi.garmin.com`, `diauth.garmin.com` and `sso.garmin.com`.
@@ -190,7 +195,7 @@ Say: "I cannot connect to Garmin from here." Then give the possible causes:
 
 ### sign_in
 
-Say: "The software is ready. Now you must sign in to Garmin one time. Please run this command in your own terminal. Type your Garmin email, password and code when it asks. I do not see them. Tell me when it is done."
+Say: "The setup is complete. The last step is a one-time sign-in to Garmin Connect. Run this command in your terminal. It asks for your Garmin email, password and, if enabled, a verification code. It saves a login token in `~/.garminconnect`. Reply here when it is complete."
 
 Give `commands.sign_in`. Wait for the user. Then run the checker again.
 
@@ -200,16 +205,16 @@ The local checks passed. Run `commands.status`. It tests the real Garmin connect
 
 | Exit code | What to do |
 |---|---|
-| 0 | Say: "Garmin access works." If there is a warning about the login folder, do check_permissions. |
-| 3 | Run the checker again with the same Python. If the error occurs again, say: "The Garmin software does not start." |
-| 4 | Garmin did not accept the saved login. Make sure that the computer and the user are the same as at sign-in. Say: "Garmin did not accept the saved sign-in. Please sign in again with this command." Give `commands.sign_in_again`. |
-| 5 | Say: "Garmin received too many requests. Please try again later." Stop. |
+| 0 | Say: "Garmin Connect access works." If there is a warning about the login folder, do check_permissions. |
+| 3 | Run the checker again with the same Python. If the error occurs again, say: "The `garminconnect` library does not load in this Python." |
+| 4 | Garmin did not accept the saved login. Make sure that the computer and the user are the same as at sign-in. Say: "Garmin Connect rejected the saved login. Sign in again with this command." Give `commands.sign_in_again`. |
+| 5 | Say: "Garmin Connect is limiting requests. Try again later." Stop. |
 | 6 | The login is busy, or the connection failed. Run the status command again one time, a little later. Do not sign in again. If it fails again, do network_blocked. |
 | Other | Stop. Tell the user which step failed. |
 
 ### skill_missing
 
-The garmin-connect skill is not next to this skill. Say: "The Garmin skill is not installed completely. Please install the garmin-connect plugin again."
+The garmin-connect skill is not next to this skill. Say: "The garmin-connect plugin is incomplete. Reinstall it."
 
 ## 7. Finish
 

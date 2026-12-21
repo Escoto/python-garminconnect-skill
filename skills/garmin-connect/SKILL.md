@@ -3,7 +3,7 @@ name: garmin-connect
 description: Read Garmin Connect activities, laps, training zones, recovery, sleep, HRV, readiness, baselines and performance. Use when the user requests their Garmin data, a caller selects Garmin as a provider, or a saved Garmin login needs checking.
 license: MIT
 metadata:
-  version: "0.5.0"
+  version: "0.5.1"
 ---
 
 # Garmin Connect

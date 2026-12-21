@@ -18,7 +18,7 @@ from datetime import date, timedelta
 from pathlib import Path
 from statistics import mean
 
-VERSION = "0.5.0"
+VERSION = "0.5.1"
 MAX_RANGE_DAYS = 31
 TOKEN_FILE = "garmin_tokens.json"
 LOCK_FILE = ".garmin_tokens.lock"

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.1
+
+- The setup skill uses a neutral, professional tone. It uses exact names (Python, pip, the `garminconnect` library, Garmin Connect) in place of "the Garmin software" or "the Garmin tool", and less reassurance and "please".
+- If the user starts to type Garmin credentials in the conversation, the agent tells them to use only their terminal.
+
 ## 0.5.0
 
 - **Breaking:** the login is always `~/.garminconnect/garmin_tokens.json`, the location that python-garminconnect suggests. The CLI ignores `GARMINTOKENS` and no longer accepts `--tokenstore`. If you used another folder, sign in again with `login`.
