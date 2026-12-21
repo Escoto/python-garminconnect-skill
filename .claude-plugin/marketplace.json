@@ -7,6 +7,7 @@
   "plugins": [
     {
       "name": "garmin-connect",
+      "version": "0.4.0",
       "source": "./",
       "description": "Read-only Garmin Connect data from the console: activities, recovery and performance metrics through python-garminconnect.",
       "author": {

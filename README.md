@@ -37,25 +37,26 @@ For example, to review one week the caller can send the following argument lists
 
 See the [provider interface and sign-in guide](skills/garmin-connect/docs/SETUP.md), [field definitions](skills/garmin-connect/docs/FIELDS.md) and [allowed reads](skills/garmin-connect/docs/METHODS.md).
 
-## Install the plugin from a checkout
-
-Register the marketplace from the repository root with the client you use.
+## Install the plugin
 
 ### Claude Code
 
 ```text
-claude plugin marketplace add .
+claude plugin marketplace add Escoto/python-garminconnect-skill
 claude plugin install garmin-connect@python-garminconnect-skill
 ```
 
 ### Codex
 
+Register the marketplace from a checkout of this repository.
+
 ```text
-codex plugin marketplace add .
+git clone https://github.com/Escoto/python-garminconnect-skill.git
+codex plugin marketplace add ./python-garminconnect-skill
 codex plugin add garmin-connect@python-garminconnect-skill
 ```
 
-After publication the marketplace source can also be `Escoto/python-garminconnect-skill`. Start a new session and look for `garmin-connect:garmin-connect`. Claude Code exposes `/garmin-connect:garmin-connect`. In Codex select the skill via `/skills` or the skill picker. Refresh cached installs after changes.
+Claude Code also accepts a checkout path in place of `Escoto/python-garminconnect-skill`. Releases are tagged `vX.Y.Z` and listed under [Releases](https://github.com/Escoto/python-garminconnect-skill/releases). Start a new session and look for `garmin-connect:garmin-connect`. Claude Code exposes `/garmin-connect:garmin-connect`. In Codex select the skill via `/skills` or the skill picker. Refresh cached installs after updates.
 
 If your agent runs commands in a sandbox, allow network access to `connectapi.garmin.com` and `diauth.garmin.com` and write access to the token folder (default `.garminconnect` in your home). Otherwise queries fail with exit code 6 or lose refreshed logins. See [runtime requirements](skills/garmin-connect/docs/SETUP.md#runtime-requirements).
 

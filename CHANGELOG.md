@@ -6,6 +6,7 @@
 - Let queries on the same login take turns through an operating-system file lock, so concurrent token refreshes cannot overwrite each other.
 - Warn on stderr and report `token_writable` in `status` when the process cannot write the token folder.
 - Document the runtime requirements: Python 3.12 or newer, outbound HTTPS to Garmin and a writable token folder.
+- List the version in the marketplace entry as well, and install Claude Code straight from GitHub.
 
 ## 0.3.0
 

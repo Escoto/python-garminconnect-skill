@@ -497,10 +497,12 @@ class PackagingTest(unittest.TestCase):
     def test_versions_move_together(self):
         claude = json.loads((ROOT / ".claude-plugin" / "plugin.json").read_text())["version"]
         codex = json.loads((ROOT / ".codex-plugin" / "plugin.json").read_text())["version"]
+        market = json.loads((ROOT / ".claude-plugin" / "marketplace.json").read_text())
+        listed = {entry["version"] for entry in market["plugins"]}
         _, _, raw = self.frontmatter()
         skill = re.search(r'version: "([^"]+)"', raw).group(1)
         changelog = (ROOT / "CHANGELOG.md").read_text()
-        self.assertEqual({claude, codex, skill, gq.VERSION}, {gq.VERSION})
+        self.assertEqual({claude, codex, skill, gq.VERSION} | listed, {gq.VERSION})
         self.assertIn(f"## {gq.VERSION}", changelog)
 
     def test_skill_follows_agent_skills_spec(self):
