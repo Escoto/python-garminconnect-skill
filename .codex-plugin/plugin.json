@@ -1,6 +1,6 @@
 {
   "name": "garmin-connect",
-  "version": "0.5.4",
+  "version": "0.5.5",
   "description": "Read-only Garmin Connect data for coding agents: activities, recovery (HRV, sleep, readiness, body battery, stress) and performance metrics, fetched from the console through the python-garminconnect library.",
   "author": {
     "name": "Escoto",

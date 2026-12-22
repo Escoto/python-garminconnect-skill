@@ -18,7 +18,7 @@ from datetime import date, timedelta
 from pathlib import Path
 from statistics import mean
 
-VERSION = "0.5.4"
+VERSION = "0.5.5"
 MAX_RANGE_DAYS = 31
 TOKEN_FILE = "garmin_tokens.json"
 LOCK_FILE = ".garmin_tokens.lock"
@@ -391,8 +391,8 @@ def sleep_record(entry):
 def check_fields(errors, source, records, fields):
     """Report a response whose days carry none of the known fields instead of returning empty values."""
     present = [record for record in records if isinstance(record, dict) and record]
-    if present and not any(pick(record, paths) is not None
-                           for record in present for paths in fields.values()):
+    if present and not any(path[0] in record  # a known field that is null means no measurement
+                           for record in present for paths in fields.values() for path in paths):
         errors.append(f"{source}: unrecognized response")
 
 
@@ -417,11 +417,11 @@ def recovery_row(day, stats, hrv, sleep, readiness, morning, errors):
 
 
 def attempt(errors, source, call, *args, **kwargs):
-    """Run one read; record a Garmin error for this source but let login and rate-limit errors stop the command."""
+    """Run one read; record any error for this source but let login and rate-limit errors stop the command."""
     try:
         return call(*args, **kwargs)
     except Exception as error:  # the library raises several unrelated types
-        if classify(error) != EXIT_GARMIN:
+        if classify(error) in (EXIT_AUTH, EXIT_RATE):
             raise
         errors.append(f"{source}: {type(error).__name__}")
         return None

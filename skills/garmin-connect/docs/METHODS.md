@@ -62,7 +62,7 @@ Dates are `YYYY-MM-DD` strings. `cdate` is one day. `start`/`end` is a range. Po
 ## Performance and zones
 | Method | Arguments |
 |---|---|
-| `get_max_metrics` | `cdate`: VO2 max (`generic` = running, `cycling`) |
+| `get_max_metrics` | `cdate`: VO2 max. `generic` is the overall value, and its `sport` names the sport it comes from. `cycling` is the cycling value. Do not call `generic` a running value unless its `sport` is `RUNNING` |
 | `get_max_metrics_latest` | `[cdate]` |
 | `get_max_metrics_range` | `start, end, [aggregation=daily]` |
 | `get_race_predictions` | none for today, or `startdate, enddate, _type` (daily or monthly) |

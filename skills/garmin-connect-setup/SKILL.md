@@ -3,7 +3,7 @@ name: garmin-connect-setup
 description: Check and repair, step by step and in simple English, the computer setup that the garmin-connect skill needs. Checks Python, pip, the virtual environment, the Garmin library and the Garmin sign-in. Use before the first Garmin query on a computer, when the garmin-connect CLI cannot start or exits with code 3, or when the user asks how to set up or sign in.
 license: MIT
 metadata:
-  version: "0.5.4"
+  version: "0.5.5"
 ---
 
 # Garmin Connect setup
@@ -61,6 +61,8 @@ Say: "Which terminal do you use: PowerShell, Command Prompt, or a macOS or Ubunt
 | Windows Command Prompt | `--shell cmd` |
 | macOS Terminal, Ubuntu or WSL | `--shell posix` |
 
+The commands that you run must fit your own shell. If your shell is different from the user's terminal, run the checker again with the option for your shell. Use `--shell posix` for Git Bash. Use that output only for the commands that you run. Give the user only commands from the output for their terminal.
+
 Do all checks on the same computer as the user's terminal. In WSL, use the Ubuntu Python. Do not use the Windows Python.
 
 ## 4. Find a Python command
@@ -95,7 +97,7 @@ Example: `<python> <checker> --shell posix`
 - It shows the Python, pip and Garmin library versions, the virtual environment and the state of the login folder. It does not read the login.
 - It tests the connection to Garmin only when the software is ready. Add `--offline` to skip this test.
 
-Read `next_step` in the JSON output. Do the section with the same name in step 6. Use only the commands from `commands` in the same output. They have full paths and fit the user's terminal. Do not type package versions yourself.
+Read `next_step` in the JSON output. Do the section with the same name in step 6. Use only the commands from `commands` in the same output. They have full paths and fit the terminal in `--shell`. See step 3 if your shell is different from the user's terminal. Do not type package versions yourself.
 
 After each change, run the checker again. Use the same Python and options, unless the section tells you to use a different Python.
 
