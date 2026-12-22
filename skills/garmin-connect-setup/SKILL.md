@@ -3,7 +3,7 @@ name: garmin-connect-setup
 description: Check and repair, step by step and in simple English, the computer setup that the garmin-connect skill needs. Checks Python, pip, the virtual environment, the Garmin library and the Garmin sign-in. Use before the first Garmin query on a computer, when the garmin-connect CLI cannot start or exits with code 3, or when the user asks how to set up or sign in.
 license: MIT
 metadata:
-  version: "0.5.3"
+  version: "0.5.4"
 ---
 
 # Garmin Connect setup

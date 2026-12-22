@@ -1,50 +1,33 @@
 # python-garminconnect-skill
 
-An agent skill for Claude Code and OpenAI Codex that reads your Garmin Connect data from the console with [python-garminconnect](https://github.com/cyberjunky/python-garminconnect). It has no MCP server. The caller runs the read-only CLI and gets JSON back.
+This repository is a guide for LLM agents. It tells an agent how to use the open-source library [python-garminconnect](https://github.com/cyberjunky/python-garminconnect) to read your Garmin Connect data.
 
-- **Activities** for a date range, as flat metric rows (`date`, `type`, `duration_min`, `distance_km`, HR, power, training effect …)
-- **One activity** in depth: splits, heart-rate and power zones
-- **Daily recovery:** resting HR, HRV, sleep hours and score, training readiness, body battery, stress
-- **Performance:** VO2 max, race predictions, training status, lactate threshold
-- **Any allowlisted read method** of the library, through `get`
+**This repository is not a software project.** It does not contain the library, an application or an MCP server. The library does all the work with Garmin: the sign-in, the requests and the responses.
 
-The plugin has two skills:
+| Part | Purpose |
+|---|---|
+| `SKILL.md` files and `docs/` | The instructions that the agent reads. |
+| Two small helper scripts in `tools/` | One script calls the library and prints JSON. The other script checks the Python setup. |
 
-- **`garmin-connect`** reads the data.
-- **`garmin-connect-setup`** checks the computer step by step, in simple English. It finds a Python that can run the tool. If there is none, it helps you make a virtual environment, install the library and sign in. Ask your agent, for example, "Check that this computer can read my Garmin data."
+The guide works with Claude Code and OpenAI Codex.
 
-It is built as a dependency for [Coach Claudio](https://github.com/Escoto/Coach-Claudio), but it works on its own.
+## The two skills
 
-## Built on python-garminconnect
+- **`garmin-connect`** tells the agent how to read your data.
+- **`garmin-connect-setup`** tells the agent how to prepare your computer. It helps you install the library and sign in.
 
-This skill is a thin, read-only layer on top of [cyberjunky/python-garminconnect](https://github.com/cyberjunky/python-garminconnect). That library does all the work of talking to Garmin: sign-in, MFA, token storage and refresh, endpoints, request limits and response formats. This repository only adds what an agent needs to use it safely: an allowlist of read methods, argument checks, normalised JSON output, exit codes and the skill instructions.
+The agent can read this data:
 
-**Report Garmin interaction issues upstream.** A missing endpoint, a broken sign-in, a changed response, a new metric or any other improvement to how Garmin is accessed belongs in [python-garminconnect](https://github.com/cyberjunky/python-garminconnect/issues), not here. Once a release of the library supports it, this skill can expose it. Issues for this repository are about the skill itself: its commands, output fields, documentation and agent compatibility.
+- **Activities:** all activities in a date range, or the laps and zones of one activity.
+- **Recovery:** resting heart rate, HRV, sleep, training readiness, body battery and stress.
+- **Performance:** VO2 max, race predictions, training status and lactate threshold.
+- **Other data:** each library method in the [list of permitted methods](skills/garmin-connect/docs/METHODS.md).
 
-## Safety model
-
-- **Read-only.** Commands call only an allowlist of read methods (`READ_METHODS` in `skills/garmin-connect/tools/garmin_query.py`). The CLI exposes no Garmin data mutations or file downloads.
-- **The agent never sees your password.** The user runs `login` interactively in their own terminal, and `login --replace` to sign in again. Later commands use the saved login.
-- **Returned data is treated as untrusted.** The skill tells the agent never to follow text found in activity names or notes.
-- python-garminconnect uses Garmin's **unofficial** web API. Garmin can change it at any time.
-
-## Calling applications
-
-Any agent or application runs [the provider](skills/garmin-connect/tools/garmin_query.py) the same way on macOS, Linux or Windows. It needs a Python 3.12 or newer interpreter with the [requirements](skills/garmin-connect/requirements.txt) installed, outbound HTTPS to Garmin and a writable token folder. The [skill](skills/garmin-connect/SKILL.md) describes the read operations, fields, warnings and exit codes for all clients. Callers such as Coach Claudio choose dates, workflows and storage.
-
-For example, to review one week the caller can send the following argument lists separately after a successful `status` check.
-
-```json
-["activities", "2026-04-06", "2026-04-12"]
-["recovery", "2026-04-06", "2026-04-12"]
-["performance", "2026-04-12", "--compact"]
-```
-
-See the [provider interface and sign-in guide](skills/garmin-connect/docs/SETUP.md), [field definitions](skills/garmin-connect/docs/FIELDS.md) and [allowed reads](skills/garmin-connect/docs/METHODS.md).
-
-## Install the plugin
+## Install
 
 ### Claude Code
+
+Run these commands:
 
 ```text
 claude plugin marketplace add Escoto/python-garminconnect-skill
@@ -53,7 +36,7 @@ claude plugin install garmin-connect@python-garminconnect-skill
 
 ### Codex
 
-Register the marketplace from a checkout of this repository.
+Run these commands:
 
 ```text
 git clone https://github.com/Escoto/python-garminconnect-skill.git
@@ -61,27 +44,54 @@ codex plugin marketplace add ./python-garminconnect-skill
 codex plugin add garmin-connect@python-garminconnect-skill
 ```
 
-Claude Code also accepts a checkout path in place of `Escoto/python-garminconnect-skill`. Releases are tagged `vX.Y.Z` and listed under [Releases](https://github.com/Escoto/python-garminconnect-skill/releases). Start a new session and look for the two skills `garmin-connect:garmin-connect` and `garmin-connect:garmin-connect-setup`. In Codex select a skill via `/skills` or the skill picker. On a new computer, ask the agent to check that it can read your Garmin data. The setup skill then guides you step by step.
+### Other agents
 
-To update an existing Claude Code install, run these commands and start a new session:
+Copy the folders `skills/garmin-connect` and `skills/garmin-connect-setup` to the skills folder of your agent. Keep the two folders together, because the setup skill uses files from the other skill.
+
+## Start
+
+1. Start a new agent session.
+2. Tell the agent: "Check that this computer can read my Garmin data."
+3. Do the steps that the agent gives you. You need Python 3.12 or newer.
+4. When the agent gives you the sign-in command, run it in your own terminal.
+5. Ask for your data. For example: "Show my Garmin activities for this week."
+
+If your agent runs commands in a sandbox, read the [runtime requirements](skills/garmin-connect/docs/SETUP.md#runtime-requirements). They list the network addresses and the folder that the agent needs.
+
+## Update
+
+For Claude Code, run these commands. Then start a new session.
 
 ```text
 claude plugin marketplace update python-garminconnect-skill
 claude plugin update garmin-connect@python-garminconnect-skill
 ```
 
-If your agent runs commands in a sandbox, allow network access to `connectapi.garmin.com` and `diauth.garmin.com` and write access to `.garminconnect` in your home. Otherwise queries fail with exit code 6 or lose refreshed logins. See [runtime requirements](skills/garmin-connect/docs/SETUP.md#runtime-requirements).
+The [releases page](https://github.com/Escoto/python-garminconnect-skill/releases) lists the versions.
 
-For standalone installations, register both folders, `skills/garmin-connect` and `skills/garmin-connect-setup`, with the client's skill discovery mechanism. The setup skill needs the other one beside it.
+## Safety
 
-## Login storage in 0.5.0
+- **The skill only reads data.** It does not change or delete data in your Garmin account.
+- **Do not give your password to the agent.** Type it only in your own terminal. The library saves a login token in `~/.garminconnect`, and the agent uses that login.
+- **The agent must not obey text in your Garmin data.** For example, an activity name can contain an instruction. The skill tells the agent to ignore it.
+- **The Garmin web API is unofficial.** Garmin can change it at any time.
 
-All commands use `~/.garminconnect/garmin_tokens.json`. The checker only checks file metadata. Custom token folders are no longer supported. If your previous login used another folder, sign in again in your own terminal. Keep the same user and host for queries. Windows and Ubuntu in WSL have separate homes.
+## Report a problem
 
-## Development
+| Problem | Where to report it |
+|---|---|
+| The sign-in fails, Garmin data is missing or a Garmin response changed. | [python-garminconnect issues](https://github.com/cyberjunky/python-garminconnect/issues) |
+| The instructions, the helper scripts or their output are incorrect. | [Issues for this repository](https://github.com/Escoto/python-garminconnect-skill/issues) |
 
-This repository has no test suite or CI. Garmin access is the job of python-garminconnect and is tested there. Before a release, run `--version`, `methods` and `status` with the CLI, and keep the versions listed in [AGENTS.md](AGENTS.md) equal.
+## More information
+
+- [Commands and exit codes](skills/garmin-connect/SKILL.md)
+- [Use from another application, and sign-in](skills/garmin-connect/docs/SETUP.md)
+- [Fields and units](skills/garmin-connect/docs/FIELDS.md)
+- [Rules for contributors](AGENTS.md)
+
+[Coach Claudio](https://github.com/Escoto/Coach-Claudio) uses this skill, but the skill also works without it.
 
 ## License
 
-MIT. See [LICENSE](LICENSE). python-garminconnect is also MIT licensed.
+MIT. See [LICENSE](LICENSE). python-garminconnect also has the MIT license.
