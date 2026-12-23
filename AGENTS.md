@@ -4,11 +4,10 @@ This guide is for people and agents that change this repository.
 
 ## Purpose of this repository
 
-This repository is a guide for LLM agents. It tells an agent how to use the open-source library [python-garminconnect](https://github.com/cyberjunky/python-garminconnect) to read Garmin Connect data.
+This repository is a guide for LLM agents. It tells an agent how to read Garmin Connect data with the command [garminconnect-for-agents](https://github.com/Escoto/garminconnect-for-agents).
 
-- It is not a software project. The main content is instructions in Markdown.
-- It does not contain the library. The library does all the work with Garmin.
-- It has two small helper scripts. Keep them small.
+- It contains instructions in Markdown and the plugin manifests. It contains no code.
+- The command does all the work. Its repository contains the code, the list of permitted methods and the tests.
 - Do not use this repository to read your own Garmin data. Use the installed skill.
 
 ## Contents
@@ -16,42 +15,55 @@ This repository is a guide for LLM agents. It tells an agent how to use the open
 | Path | Contents |
 |---|---|
 | `skills/garmin-connect/SKILL.md` | The instructions to read data. Agents load this file first. |
-| `skills/garmin-connect/docs/` | The details: setup, fields and permitted methods. |
-| `skills/garmin-connect/tools/garmin_query.py` | The helper script that calls the library and prints JSON. |
+| `skills/garmin-connect/docs/METRICS.md` | The five metrics and their fields. |
+| `skills/garmin-connect/docs/methods/` | The permitted methods, one file for each group. |
 | `skills/garmin-connect-setup/SKILL.md` | The steps to prepare a computer and sign in. |
-| `skills/garmin-connect-setup/tools/check_environment.py` | The helper script that checks the Python setup. It only reads, and it prints JSON with a `next_step`. |
+| `skills/*/agents/openai.yaml` | The names and descriptions that Codex shows. |
 | `.claude-plugin/` | The Claude Code plugin and marketplace manifests. Codex also reads the marketplace file. |
 | `.codex-plugin/plugin.json` | The Codex plugin manifest. |
 
 ## Safety rules
 
-1. **Only read Garmin data.** `READ_METHODS` in `garmin_query.py` is the list of permitted methods. Do not add a way to call other methods.
-2. **Check each new method.** Before you add a method, read its source in the library and make sure that it only reads. Add it to `docs/METHODS.md` in the same change.
-3. **Keep credentials away from the agent.** Only the user runs `login`, in an interactive terminal. All other commands use the saved login. Do not accept an email, password or MFA code as an argument or environment variable.
-4. **Do not commit secrets or personal data.** This includes tokens and real Garmin responses.
+1. **No executable code.** Do not add scripts or dependency files. Examples of commands are permitted. If a command is missing, open an issue for garminconnect-for-agents.
+2. **Only read Garmin data.** Do not tell an agent to use the Python library directly or to change data.
+3. **Keep credentials away from the agent.** Only the user runs `login` and `logout`, in an interactive terminal.
+4. **Do not commit secrets or personal data.** This includes tokens and real Garmin values.
 
 ## Content rules
 
-1. **Keep `garmin-connect` self-contained.** Some users install only that folder. Do not refer to files outside it.
-2. **Keep `garmin-connect` neutral.** The caller selects the agent, the computer, the Python and the account. Do not add instructions for one agent, one operating system or a training plan.
-3. **Put platform instructions in `garmin-connect-setup`.** This skill uses files from `garmin-connect`, so users must install the two folders together.
-4. **Write `garmin-connect-setup` in simplified technical English (ASD-STE100 style).** Use short sentences, one instruction in each sentence, and the same word for the same thing.
-5. **Obey the Agent Skills specification.** In `SKILL.md`, `name` is the folder name and `description` has a maximum of 1024 characters. Keep the file short, with fewer than 500 lines. Put details in `docs/`.
-6. **Keep one copy of each skill.** Do not make a copy for a different agent. Put installation instructions for agents in `README.md` or the manifest folders.
-7. **Send library requests to python-garminconnect.** Changes to how Garmin is accessed do not belong here.
+1. **Obey the size limits.** Agents pay for each word that they load.
 
-## Technical rules
+   | File | Maximum |
+   |---|---|
+   | `garmin-connect/SKILL.md` | 700 words |
+   | Each file in `docs/` | 600 words |
+   | `garmin-connect-setup/SKILL.md` | 900 words |
 
-1. **Dependencies:** `garmin_query.py` uses only the standard library and `garminconnect`. Import `garminconnect` only when a command needs it, so that `--help` and `methods` work without it. In `requirements.txt`, keep it in a version range that you verified.
-2. **Line endings:** Commit all files with LF. Do not change `* -text` in `.gitattributes`, because the plugin directory refuses attributes that change file contents.
+2. **One reference file for each question.** For a usual question, an agent loads `SKILL.md` and not more than one file from `docs/`.
+3. **Write each fact one time.** Do not copy full JSON responses. Name the 3 to 6 most important fields.
+4. **Keep the skills neutral.** Do not name an application, an agent or a training plan. Put the installation instructions for agents in `README.md`.
+5. **Keep `garmin-connect` self-contained.** Some users install only that folder. Do not link to files outside it.
+6. **Put platform instructions in `garmin-connect-setup`.**
+7. **Write in simplified technical English (ASD-STE100 style).** Use short sentences, one instruction in each sentence, and the same word for the same thing.
+8. **Obey the Agent Skills specification.** In `SKILL.md`, `name` is the folder name and `description` has a maximum of 1024 characters.
+9. **Keep one copy of each skill.** Do not make a copy for a different agent.
+
+## Update for a new version of the command
+
+1. Compare the output of `garminconnect-for-agents methods` with `docs/methods/`. The files must contain each method one time, and no other method.
+2. Run each new method. Write down its fields, units and size. Do not write its values.
+3. Change the version range in `garmin-connect-setup/SKILL.md` and the tested version in `garmin-connect/SKILL.md`.
+
+## Line endings
+
+Commit all files with LF. Do not change `* -text` in `.gitattributes`, because the plugin directory refuses attributes that change file contents.
 
 ## Release a version
 
-1. Set the same version in these six places:
+1. Set the same version in these five places:
    - `version` in `.claude-plugin/plugin.json`
    - `version` of the plugin entry in `.claude-plugin/marketplace.json`
    - `version` in `.codex-plugin/plugin.json`
    - `metadata.version` in the two `SKILL.md` files
-   - `VERSION` in `garmin_query.py`
-2. Run `garmin_query.py` with `--version`, `methods` and `status`. Make sure that each command is successful.
+2. Install the plugin in a new session. Ask one question for each metric, and one question that needs `call`.
 3. Commit the change. Add the tag `vX.Y.Z` to that commit.

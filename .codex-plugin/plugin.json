@@ -1,7 +1,7 @@
 {
   "name": "garmin-connect",
-  "version": "0.5.5",
-  "description": "Read-only Garmin Connect data for coding agents: activities, recovery (HRV, sleep, readiness, body battery, stress) and performance metrics, fetched from the console through the python-garminconnect library.",
+  "version": "0.6.0",
+  "description": "Read-only Garmin Connect data for coding agents: activities, recovery (HRV, sleep, readiness, body battery, stress) and performance metrics, read with the garminconnect-for-agents command.",
   "author": {
     "name": "Escoto",
     "url": "https://github.com/Escoto"
@@ -14,7 +14,7 @@
   "interface": {
     "displayName": "Garmin Connect",
     "shortDescription": "Read-only Garmin Connect training and recovery data",
-    "longDescription": "Lets the agent query your Garmin Connect account from the console with the python-garminconnect library: activities for a date range, one activity's splits and heart-rate zones, daily recovery (resting HR, HRV, sleep, training readiness, body battery, stress) and performance metrics (VO2 max, race predictions, training status). Everything is read-only through an allowlist of library methods. You log in once in your own terminal; the agent never sees your password and only uses the saved token.",
+    "longDescription": "Lets the agent query your Garmin Connect account with the garminconnect-for-agents command: activities for a date range, one activity's splits and heart-rate zones, daily recovery (resting HR, HRV, sleep, training readiness, body battery, stress) and performance metrics (VO2 max, race predictions, training status). The command can only read data. You sign in once in your own terminal; the agent never sees your password and only uses the saved login.",
     "developerName": "Escoto",
     "category": "Health",
     "capabilities": ["Read"],
