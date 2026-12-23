@@ -1,4 +1,4 @@
 interface:
   display_name: "Garmin Connect Setup"
-  short_description: "Check and fix the Python setup for Garmin Connect"
+  short_description: "Install garminconnect-for-agents and sign in to Garmin"
   default_prompt: "Use $garmin-connect-setup to check that this computer can read my Garmin data."
