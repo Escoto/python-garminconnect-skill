@@ -62,6 +62,15 @@ claude plugin marketplace update python-garminconnect-skill
 claude plugin update garmin-connect@python-garminconnect-skill
 ```
 
+If you installed the plugin for your user and also for a project, there are two copies. The update command can update only one of them. Update each copy:
+
+```text
+claude plugin update garmin-connect@python-garminconnect-skill --scope user
+claude plugin update garmin-connect@python-garminconnect-skill --scope project
+```
+
+Run the second command in the project folder. To see the version of each copy, run `claude plugin list`.
+
 The [releases page](https://github.com/Escoto/python-garminconnect-skill/releases) lists the versions.
 
 ### Change from version 0.5 to 0.6
