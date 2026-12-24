@@ -7,7 +7,7 @@
   "plugins": [
     {
       "name": "garmin-connect",
-      "version": "0.6.1",
+      "version": "0.6.2",
       "source": "./",
       "description": "Read-only Garmin Connect data from the console: activities, recovery and performance metrics through the garminconnect-for-agents command.",
       "author": {

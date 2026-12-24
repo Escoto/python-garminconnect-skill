@@ -3,7 +3,7 @@ name: garmin-connect-setup
 description: Prepare a computer to read Garmin Connect data. Finds Python 3.12 or newer, makes a virtual environment, installs the garminconnect-for-agents package and guides the user through the Garmin sign-in. Use before the first Garmin query on a computer, when the garminconnect-for-agents command does not start, when Garmin rejects the login, or when the user asks how to set up or sign in.
 license: MIT
 metadata:
-  version: "0.6.1"
+  version: "0.6.2"
 ---
 
 # Garmin Connect setup
