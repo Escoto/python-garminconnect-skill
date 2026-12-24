@@ -19,7 +19,7 @@ In these methods, distance is in metres, duration in seconds and speed in metres
 | `get_activities_fordate` | `fordate` | One day: `ActivitiesForDay.payload`, together with heart rate and sleep times. Use `metrics activities` instead. | large |
 | `get_last_activity` | none | The newest activity, with the same fields as `get_activities`. | medium |
 | `get_training_load_activities` | `startdate, enddate` | Each activity: `activityId`, `activityTrainingLoad`, `trainingEffectLabel`, `startLocal`. | small |
-| `get_progress_summary_between_dates` | `startdate, enddate, [metric], [groupbyactivities]` | Totals for a long period: `countOfActivities`, and `stats` with `count`, `min`, `max`, `avg` and `sum`. `metric` is `distance`, `duration`, `movingDuration` or `elevationGain`. Distance is in centimetres. Duration is in milliseconds. | small |
+| `get_progress_summary_between_dates` | `startdate, enddate, [metric], [groupbyactivities], [aggregation]` | Totals for a long period: `stats` with `count`, `min`, `max`, `avg` and `sum`. For the number of activities, add the `count` of each type. Do not use `countOfActivities`. `metric` is `distance`, `duration`, `movingDuration` or `elevationGain`. Distance and elevation gain are in centimetres. Duration is in milliseconds. `aggregation` is `lifetime` (default), `daily`, `weekly`, `monthly` or `yearly`. It needs `garminconnect` 0.3.23. | small |
 | `get_fastest_splits` | `start, end, [activity_type], [number_of_bests]` | Best times for each distance: `distance`, `time`, `activityId`, `activityDate`. The default type is `running`. | small |
 
 For `activitytype`, use `cycling`, `running`, `swimming`, `multi_sport`, `fitness_equipment`, `hiking`, `walking` or `other`.

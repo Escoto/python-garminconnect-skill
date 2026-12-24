@@ -8,7 +8,7 @@ metadata:
 
 # Garmin Connect
 
-The command `garminconnect-for-agents` reads Garmin data and prints JSON. This guide was tested with version 0.1.0.
+The command `garminconnect-for-agents` reads Garmin data and prints JSON. This guide was tested with version 0.1.1.
 
 ## Find the command
 
@@ -74,6 +74,6 @@ Do not print a full large result. Send the output through a JSON filter and prin
 | 2 | Correct the arguments. |
 | 4 | There is no valid login. Tell the user to run `login`, or `login --replace` if Garmin rejected the login. |
 | 5 | Garmin is limiting requests. Stop. Do not try again in a loop. |
-| 6 | Obey the message on stderr. It tells you if you can try again. |
+| 6 | Obey the message on stderr. If it gives no advice, try again one time at most. |
 
 Do not report a failed command as missing data.
