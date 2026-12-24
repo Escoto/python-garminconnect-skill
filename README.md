@@ -69,7 +69,7 @@ claude plugin update garmin-connect@python-garminconnect-skill --scope user
 claude plugin update garmin-connect@python-garminconnect-skill --scope project
 ```
 
-Run the second command in the project folder. To see the version of each copy, run `claude plugin list`.
+Run the second command in the project folder. To see the version and the scope of each copy, run `claude plugin list`. If it shows the scope `local`, use `--scope local` in the project folder.
 
 The [releases page](https://github.com/Escoto/python-garminconnect-skill/releases) lists the versions.
 
