@@ -3,7 +3,7 @@ name: garmin-connect
 description: Read Garmin Connect data with the read-only command garminconnect-for-agents - activities, laps, time in zones, sleep, HRV, resting heart rate, readiness, body battery, stress, VO2 max, race times, training status, thresholds and weight. Use when the user asks about their Garmin data, when a caller selects Garmin as the data source, or to check a saved Garmin login.
 license: MIT
 metadata:
-  version: "0.6.1"
+  version: "0.6.2"
 ---
 
 # Garmin Connect
