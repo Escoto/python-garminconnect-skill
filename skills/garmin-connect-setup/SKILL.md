@@ -22,7 +22,7 @@ Do the steps in order. If the user asks only for the sign-in command and the set
 
 ## 1. Select the computer
 
-Find out which terminal the user uses. Windows and WSL have different home folders, so they have different logins. Do the setup, the sign-in and the queries on the same system and with the same user.
+Find out which terminal the user uses. Windows and WSL have different home folders and logins. Do the setup, the sign-in and the queries on the same system and with the same user.
 
 ## 2. Check for an existing setup
 
@@ -33,12 +33,12 @@ Run the command with `--version`. Try the short name `garminconnect-for-agents` 
 | Windows PowerShell | `& "$HOME\.garminconnect-venv\Scripts\garminconnect-for-agents.exe"` |
 | macOS, Linux, WSL | `~/.garminconnect-venv/bin/garminconnect-for-agents` |
 
-If it shows version 0.1.x, go to step 6. If it does not start, ask the user if the package is in a different folder.
+If it shows 0.1.3 or a newer 0.1 version, go to step 6. If it is older, do step 5. If it does not start, ask if the package is in a different folder.
 
-If the user has uv, you do not need a virtual environment. Ask first, because this command downloads the package. Then use it as the full command and go to step 6:
+If the user has uv, you do not need a virtual environment. Ask first, because this downloads the package. Then use it as the full command in step 6:
 
 ```text
-uvx --from "garminconnect-for-agents>=0.1.0,<0.2" garminconnect-for-agents --version
+uvx --from "garminconnect-for-agents>=0.1.3,<0.2" garminconnect-for-agents --version
 ```
 
 ## 3. Find Python 3.12 or newer
@@ -73,13 +73,13 @@ PYTHON -m venv ~/.garminconnect-venv
 Windows PowerShell:
 
 ```powershell
-& "$HOME\.garminconnect-venv\Scripts\python.exe" -m pip install "garminconnect-for-agents>=0.1.0,<0.2"
+& "$HOME\.garminconnect-venv\Scripts\python.exe" -m pip install "garminconnect-for-agents>=0.1.3,<0.2"
 ```
 
 macOS, Linux, WSL:
 
 ```bash
-~/.garminconnect-venv/bin/python -m pip install "garminconnect-for-agents>=0.1.0,<0.2"
+~/.garminconnect-venv/bin/python -m pip install "garminconnect-for-agents>=0.1.3,<0.2"
 ```
 
 Then do the check in step 2 again.
