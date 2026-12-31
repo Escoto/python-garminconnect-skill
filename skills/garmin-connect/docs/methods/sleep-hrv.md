@@ -17,3 +17,7 @@ A night belongs to the date when the user woke up. HRV is in milliseconds.
 | `get_sleep_data` | `cdate` | All details of one night. It can use 200 KB. Print only `dailySleepDTO`: `sleepTimeSeconds`, `deepSleepSeconds`, `awakeCount`, `avgSleepStress`, `sleepScores`, `sleepScoreFeedback`. | large |
 | `get_hrv_data_range` | `start, end` | Each night in `hrvSummaries`: `lastNightAvg`, `weeklyAvg`, `status`, `baseline` (`balancedLow`, `balancedUpper`). Use it for the HRV baseline of Garmin. | medium |
 | `get_hrv_data` | `cdate` | One night: `hrvSummary` has the same fields. `hrvReadings` has the values during the night. The result can be `null` if there is no measurement. | large |
+| `get_naps` | `[cdate], [include_overlaps]` | The naps of one day. | small |
+| `get_sleep_scores_weekly` | `[end], [weeks]` | Average sleep score of each week in `value`. The default is 52 weeks, which is also the maximum. | medium |
+| `get_sleep_stats_weekly` | `[end], [weeks]` | Each week in `individualStats`, and averages in `overallStats`. Give a small number of weeks. The default is 52. | large |
+| `get_daily_sleep` | `[cdate], [non_sleep_buffer_minutes]` | The same data as `get_sleep_data`. Use `get_sleep_data`. | large |

@@ -19,7 +19,7 @@ Use these methods for a period.
 | `get_daily_body_battery_stats` | `start, end` | `values`: `lowBodyBattery`, `highBodyBattery`. Maximum 28 days. | small |
 | `get_daily_stress_stats` | `start, end` | `values`: `overallStressLevel` and the duration of rest, low, medium and high stress. Maximum 28 days. | small |
 | `get_body_battery` | `startdate, [enddate]` | `charged`, `drained`, and the activities and sleep that changed the value in `bodyBatteryActivityEvent`. Maximum 31 days. | large |
-| `get_daily_summaries` | `start, end` | All daily values in `data`: `movement`, `calories`, `heartRate`, `intensityMinutes`, `stress`, `bodyBattery`. Use it only if you need many types of data. | large |
+| `get_daily_summaries` | `start, end` | All daily values in `data`: `movement`, `calories`, `heartRate`, `intensityMinutes`, `stress`, `bodyBattery`. Use it only if you need many types of data. Maximum 366 days. | large |
 
 ## One value for a week
 

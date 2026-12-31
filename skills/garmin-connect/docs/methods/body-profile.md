@@ -14,3 +14,4 @@ Weight is in grams, also if the user has a different unit system. Body fat and m
 | `get_unit_system` | none | The unit system of the user, for example `metric`. | small |
 | `get_user_timezone` | none | The time zone of the user. | small |
 | `today` | none | The date of today in the time zone of the user. | small |
+| `get_sync_timestamp` | none | The time of the last sync of the watch. Use it if new data is missing. | small |

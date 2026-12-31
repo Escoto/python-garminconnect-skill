@@ -43,7 +43,7 @@ Some results have the ID of the watch as a key. Read the value below it. An empt
 | `get_max_metrics_latest` | `[cdate]` | Latest VO2 max: `generic` and `cycling`, with `vo2MaxPreciseValue`, `calendarDate` and `sport`. It also has heat and altitude acclimation. | small |
 | `get_max_metrics_range` | `start, end, [aggregation], [sport]` | The same fields for each measured day. Use it for a VO2 max trend. `aggregation` is `daily`, `weekly` or `monthly`. | small |
 | `get_max_metrics` | `cdate` | The same fields for one day. It is usually empty. Use `get_max_metrics_latest`. | small |
-| `get_race_predictions` | `[startdate], [enddate], [_type]` | `time5K`, `time10K`, `timeHalfMarathon`, `timeMarathon`, in seconds. Give no argument, or all three. `_type` is `daily` or `monthly`. Use it for a trend. | small |
+| `get_race_predictions` | `[startdate], [enddate], [_type]` | `time5K`, `time10K`, `timeHalfMarathon`, `timeMarathon`, in seconds. Give no argument, or all three. `_type` is `daily` or `monthly`. Maximum 366 days. | small |
 | `get_endurance_score` | `startdate, [enddate], [aggregation]` | `overallScore`, `classification`, `contributors`. For a period, they are in `enduranceScoreDTO`. | small |
 | `get_hill_score` | `startdate, [enddate]` | `overallScore`, `strengthScore`, `enduranceScore`. For a period, they are in `hillScoreDTOList`. | medium |
 | `get_fitness_age_details` | `[cdate]` | `fitnessAge`, `chronologicalAge`, `achievableFitnessAge`, `components`. | small |
