@@ -32,7 +32,7 @@ If none starts, use the `garmin-connect-setup` skill, or tell the user to instal
 
 1. Run `garminconnect-for-agents status` one time in each session. Use its `today` for relative dates. If `token_writable` is `false`, tell the user: a refreshed login cannot be saved.
 2. Use `metrics` first. Use `call METHOD [ARG ...]` only if no metric has the data.
-3. Read only the reference file for the question. Run the command. Write dates as `YYYY-MM-DD`. A range includes the two end dates.
+3. Read only the reference file for the question. Run the command. Write dates as `YYYY-MM-DD`. Ranges include both end dates.
 
 For these questions, read [METRICS](docs/METRICS.md):
 
