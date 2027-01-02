@@ -19,7 +19,7 @@ This repository is a guide for LLM agents. It tells an agent how to read Garmin 
 | `skills/garmin-connect/docs/methods/` | The permitted methods, one file for each group. |
 | `skills/garmin-connect-setup/SKILL.md` | The steps to prepare a computer and sign in. |
 | `skills/*/agents/openai.yaml` | The names and descriptions that Codex shows. |
-| `.claude-plugin/` | The Claude Code plugin and marketplace manifests. Codex also reads the marketplace file. |
+| `.claude-plugin/` | The Claude Code plugin and marketplace manifests, and the icon. Codex also reads the marketplace file. |
 | `.codex-plugin/plugin.json` | The Codex plugin manifest. |
 
 ## Safety rules

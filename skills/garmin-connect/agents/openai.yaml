@@ -1,4 +1,4 @@
 interface:
   display_name: "Garmin Connect"
-  short_description: "Read Garmin training, recovery and performance data"
+  short_description: "Read Garmin training, recovery, health and gear data"
   default_prompt: "Use $garmin-connect to review last week’s activities and recovery, flagging missing data."

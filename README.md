@@ -20,7 +20,7 @@ The agent can read this data:
 - **Activities:** a list for a period, or the laps, zones and exercise sets of one activity.
 - **Recovery:** resting heart rate, HRV, sleep, training readiness, body battery and stress.
 - **Performance:** VO2 max, race predictions, training status, FTP and lactate threshold.
-- **Other data:** steps, calories, hydration, nutrition, health snapshots, weight, workouts, training plans, courses and more. See the [reference files](skills/garmin-connect/docs/methods/).
+- **Other data:** steps, calories, hydration, nutrition, health snapshots, weight, workouts, training plans, courses, goals, badges, gear, devices, women's health and more. See the [reference files](skills/garmin-connect/docs/methods/).
 
 ## Install
 

@@ -1,14 +1,14 @@
 ---
 name: garmin-connect
-description: Read Garmin Connect data with the read-only command garminconnect-for-agents - activities, laps, zones, sleep, HRV, heart rate, readiness, body battery, stress, VO2 max, race times, training status, thresholds, weight, blood pressure, steps, hydration, nutrition, workouts, training plans, calendar, courses and profile. Use when the user asks about their Garmin data, when a caller selects Garmin as the data source, or to check a saved Garmin login.
+description: Read Garmin Connect data with the read-only command garminconnect-for-agents - activities, laps, zones, sleep, HRV, heart rate, readiness, body battery, stress, VO2 max, race times, training status, thresholds, weight, blood pressure, steps, hydration, nutrition, women's health, workouts, training plans, calendar, courses, goals, personal records, badges, challenges, gear, devices, golf, dogs and profile. Use when the user asks about their Garmin data, when a caller selects Garmin as the data source, or to check a saved Garmin login.
 license: MIT
 metadata:
-  version: "0.6.2"
+  version: "0.6.3"
 ---
 
 # Garmin Connect
 
-The command `garminconnect-for-agents` reads Garmin data and prints JSON. This guide is for version 0.1.4 or newer.
+The command `garminconnect-for-agents` reads Garmin data and prints JSON. This guide is for version 0.1.6 or newer.
 
 ## Find the command
 
@@ -36,13 +36,11 @@ If none starts, use the `garmin-connect-setup` skill, or tell the user to instal
 
 For these questions, read [METRICS](docs/METRICS.md):
 
-| Question about | Command |
-|---|---|
-| Activities in a period | `metrics activities START [END]` |
-| Laps and zones of one activity | `metrics activity ID` |
-| HRV, sleep, readiness, resting heart rate, stress for each day | `metrics recovery START [END]` |
-| Average recovery values | `metrics baseline START END` |
-| VO2 max and race times | `metrics performance [DAY]` |
+- Activities in a period: `metrics activities START [END]`
+- Laps and zones of one activity: `metrics activity ID`
+- HRV, sleep, readiness, resting heart rate, stress for each day: `metrics recovery START [END]`
+- Average recovery values: `metrics baseline START END`
+- VO2 max and race times: `metrics performance [DAY]`
 
 For all other questions, use `call` and one reference file:
 
@@ -61,6 +59,12 @@ For all other questions, use `call` and one reference file:
 - [Courses and PacePro](docs/methods/courses.md)
 - Weight, body composition, last sync: [Body](docs/methods/body-profile.md)
 - [Blood pressure and glucose](docs/methods/blood-pressure-glucose.md)
+- [Women's health](docs/methods/womens-health.md)
+- [Goals and personal records](docs/methods/goals-records.md)
+- [Badges and challenges](docs/methods/badges-challenges.md)
+- Shoes and bikes: [Gear](docs/methods/gear.md)
+- Watches and sensors: [Devices](docs/methods/devices.md)
+- [Dogs and golf](docs/methods/dogs-golf.md)
 - Personal data (only if the user asks), privacy: [Profile](docs/methods/profile-settings.md)
 
 ## Use of `call`
@@ -71,16 +75,14 @@ For all other questions, use `call` and one reference file:
 
 Sizes: small is less than 2 KB, large is more than 10 KB. For ranges, the sizes are for 7 days.
 
-Filter a large result with a JSON filter that does not hide the exit code. Print only the necessary fields. Do not save results to files unless the user asks.
+Filter large results, but do not hide the exit code. Print only the necessary fields. Do not save results to files unless the user asks.
 
 ## Exit codes
 
-| Code | Action |
-|---|---|
-| 0 | Use the result. Read the warnings on stderr and `errors` in the result. |
-| 2 | Correct the arguments. |
-| 4 | No valid login. Tell the user to run `login`, or `login --replace` if Garmin rejected it. |
-| 5 | Garmin limits requests. Stop. Try again later. |
-| 6 | Obey the message on stderr. If Garmin refused a long period, use a shorter one. Without advice, try again one time at most. |
+- **0:** Use the result. Read the warnings on stderr and `errors` in the result.
+- **2:** Correct the arguments.
+- **4:** No valid login. Tell the user to run `login`, or `login --replace` if Garmin rejected it.
+- **5:** Garmin limits requests. Stop. Try again later.
+- **6:** Obey the message on stderr. If Garmin refused a long period, use a shorter one. Without advice, try again one time at most.
 
 Do not report a failed command as missing data.
