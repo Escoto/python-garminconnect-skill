@@ -21,6 +21,7 @@ This repository is a guide for LLM agents. It tells an agent how to read Garmin 
 | `skills/*/agents/openai.yaml` | The names and descriptions that Codex shows. |
 | `.claude-plugin/` | The Claude Code plugin and marketplace manifests, and the icon. Codex also reads the marketplace file. |
 | `.codex-plugin/plugin.json` | The Codex plugin manifest. |
+| `gemini-extension.json` | The Gemini CLI extension manifest. |
 
 ## Safety rules
 
@@ -60,10 +61,11 @@ Commit all files with LF. Do not change `* -text` in `.gitattributes`, because t
 
 ## Release a version
 
-1. Set the same version in these five places:
+1. Set the same version in these six places:
    - `version` in `.claude-plugin/plugin.json`
    - `version` of the plugin entry in `.claude-plugin/marketplace.json`
    - `version` in `.codex-plugin/plugin.json`
+   - `version` in `gemini-extension.json`
    - `metadata.version` in the two `SKILL.md` files
 2. Install the plugin in a new session. Ask one question for each metric, and one question that needs `call`.
 3. Commit the change. Add the tag `vX.Y.Z` to that commit.
