@@ -9,6 +9,8 @@ A workout is a plan for one training session. For completed activities, use the 
 | Method | Arguments | Result | Size |
 |---|---|---|---|
 | `get_scheduled_workouts_by_period` | `start, end` | Planned workouts: `calendarDate`, `workoutScheduleId`, `workout`, `associatedActivityId` (the completed activity). Use this first. | medium |
+| `get_scheduled_adaptive_plan_workouts` | `start, end` | Planned Garmin Coach workouts: `workoutUuid`, `fbtAdaptivePlanId`. `get_scheduled_workouts_by_period` does not give them. An empty list means that there are none. | not known |
+| `get_adaptive_workout` | `workout_uuid` | One Garmin Coach workout with its steps. The ID is `workoutUuid`. | not known |
 | `get_next_scheduled_workout` | none | The next workout of this month or the next month. It can miss the workouts of an adaptive plan. | small |
 | `get_workout_schedule_summary` | `[start], [end]` | `scheduleWorkoutCount`, and the first and last date. Give the two dates or none. | small |
 | `get_scheduled_workout_by_id` | `scheduled_workout_id` | One planned workout with its steps. The ID is `workoutScheduleId`. | medium |

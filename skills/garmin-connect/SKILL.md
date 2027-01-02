@@ -8,7 +8,7 @@ metadata:
 
 # Garmin Connect
 
-The command `garminconnect-for-agents` reads Garmin data and prints JSON. This guide is for version 0.1.5 or newer.
+The command `garminconnect-for-agents` reads Garmin data and prints JSON. This guide is for version 0.1.6 or newer.
 
 ## Find the command
 
