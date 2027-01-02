@@ -1,7 +1,7 @@
 {
   "name": "garmin-connect",
-  "version": "0.6.2",
-  "description": "Read-only Garmin Connect data for coding agents: activities, recovery (HRV, sleep, readiness, body battery, stress) and performance metrics, read with the garminconnect-for-agents command.",
+  "version": "0.6.3",
+  "description": "Read-only Garmin Connect data for coding agents: activities, recovery (HRV, sleep, readiness, body battery, stress), performance, health, nutrition, workouts, goals, gear and devices, read with the garminconnect-for-agents command.",
   "author": {
     "name": "Escoto",
     "url": "https://github.com/Escoto"
@@ -13,8 +13,8 @@
   "skills": "./skills/",
   "interface": {
     "displayName": "Garmin Connect",
-    "shortDescription": "Read-only Garmin Connect training and recovery data",
-    "longDescription": "Lets the agent query your Garmin Connect account with the garminconnect-for-agents command: activities for a date range, one activity's splits and heart-rate zones, daily recovery (resting HR, HRV, sleep, training readiness, body battery, stress) and performance metrics (VO2 max, race predictions, training status). The command can only read data. You sign in once in your own terminal; the agent never sees your password and only uses the saved login.",
+    "shortDescription": "Read-only Garmin Connect training, recovery and health data",
+    "longDescription": "Lets the agent query your Garmin Connect account with the garminconnect-for-agents command: activities for a date range, one activity's splits and heart-rate zones, daily recovery (resting HR, HRV, sleep, training readiness, body battery, stress) and performance metrics (VO2 max, race predictions, training status). It can also read health, nutrition, workouts, courses, goals, badges, gear and devices. The command can only read data. You sign in once in your own terminal; the agent never sees your password and only uses the saved login.",
     "developerName": "Escoto",
     "category": "Health",
     "capabilities": ["Read"],
