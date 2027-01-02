@@ -2,6 +2,7 @@
   "name": "python-garminconnect-skill",
   "owner": {
     "name": "Escoto",
+    "email": "rafa@escoto.dev",
     "url": "https://github.com/Escoto"
   },
   "plugins": [
@@ -11,7 +12,8 @@
       "source": "./",
       "description": "Read-only Garmin Connect data from the console: activities, recovery, performance, health, workouts, goals, gear and devices through the garminconnect-for-agents command.",
       "author": {
-        "name": "Escoto"
+        "name": "Escoto",
+        "email": "rafa@escoto.dev"
       },
       "license": "MIT",
       "category": "health",

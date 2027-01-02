@@ -4,6 +4,7 @@
   "description": "Read-only Garmin Connect data for coding agents: activities, recovery (HRV, sleep, readiness, body battery, stress), performance, health, nutrition, workouts, goals, gear and devices, read with the garminconnect-for-agents command.",
   "author": {
     "name": "Escoto",
+    "email": "rafa@escoto.dev",
     "url": "https://github.com/Escoto"
   },
   "homepage": "https://github.com/Escoto/python-garminconnect-skill",
