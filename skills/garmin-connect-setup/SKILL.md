@@ -33,12 +33,12 @@ Run the command with `--version`. Try the short name `garminconnect-for-agents` 
 | Windows PowerShell | `& "$HOME\.garminconnect-venv\Scripts\garminconnect-for-agents.exe"` |
 | macOS, Linux, WSL | `~/.garminconnect-venv/bin/garminconnect-for-agents` |
 
-If it shows 0.1.4 or a newer 0.1 version, go to step 6. If it is older, do step 5. If it does not start, ask if the package is in a different folder.
+If it shows 0.1.5 or a newer 0.1 version, go to step 6. If it is older, do step 5. If it does not start, ask if the package is in a different folder.
 
 If the user has uv, you do not need a virtual environment. Ask first, because this downloads the package. Then use it as the full command in step 6:
 
 ```text
-uvx --from "garminconnect-for-agents>=0.1.4,<0.2" garminconnect-for-agents --version
+uvx --from "garminconnect-for-agents>=0.1.5,<0.2" garminconnect-for-agents --version
 ```
 
 ## 3. Find Python 3.12 or newer
@@ -73,13 +73,13 @@ PYTHON -m venv ~/.garminconnect-venv
 Windows PowerShell:
 
 ```powershell
-& "$HOME\.garminconnect-venv\Scripts\python.exe" -m pip install "garminconnect-for-agents>=0.1.4,<0.2"
+& "$HOME\.garminconnect-venv\Scripts\python.exe" -m pip install "garminconnect-for-agents>=0.1.5,<0.2"
 ```
 
 macOS, Linux, WSL:
 
 ```bash
-~/.garminconnect-venv/bin/python -m pip install "garminconnect-for-agents>=0.1.4,<0.2"
+~/.garminconnect-venv/bin/python -m pip install "garminconnect-for-agents>=0.1.5,<0.2"
 ```
 
 Then do the check in step 2 again.
