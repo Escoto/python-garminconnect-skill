@@ -39,6 +39,12 @@ codex plugin marketplace add ./python-garminconnect-skill
 codex plugin add garmin-connect@python-garminconnect-skill
 ```
 
+### Gemini CLI
+
+```text
+gemini extensions install https://github.com/Escoto/python-garminconnect-skill
+```
+
 ### Other agents
 
 Copy the folders `skills/garmin-connect` and `skills/garmin-connect-setup` to the skills folder of your agent. If your agent does not use skills, tell it to read `skills/garmin-connect/SKILL.md`.
@@ -60,6 +66,12 @@ For Claude Code, run these commands. Then start a new session.
 ```text
 claude plugin marketplace update python-garminconnect-skill
 claude plugin update garmin-connect@python-garminconnect-skill
+```
+
+For Gemini CLI, run this command. Then start a new session.
+
+```text
+gemini extensions update garmin-connect
 ```
 
 If you installed the plugin for your user and also for a project, there are two copies. The update command can update only one of them. Update each copy:
